@@ -35,6 +35,7 @@ The roadmap is a planning document and may change based on business priorities, 
 | [API_GUIDELINES.md](./API_GUIDELINES.md)   | API standards           |
 | [SECURITY.md](./SECURITY.md)               | Security practices      |
 | [TESTING_GUIDE.md](./TESTING_GUIDE.md)     | Testing standards       |
+| [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md) | Development workflow |
 
 ---
 
@@ -408,5 +409,6 @@ For additional guidance, refer to:
 * [API_GUIDELINES.md](./API_GUIDELINES.md)
 * [SECURITY.md](./SECURITY.md)
 * [TESTING_GUIDE.md](./TESTING_GUIDE.md)
+* [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md)
 
 The roadmap is a living document and should be reviewed regularly to reflect the evolving goals and priorities of the Wealth Manager platform.

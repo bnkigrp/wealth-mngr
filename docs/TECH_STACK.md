@@ -39,6 +39,7 @@ All contributors should use the versions specified in this document unless an ap
 | [DATABASE_DESIGN.md](./DATABASE_DESIGN.md)       | Database architecture           |
 | [SECURITY.md](./SECURITY.md)                     | Security guidelines             |
 | [TESTING_GUIDE.md](./TESTING_GUIDE.md)           | Testing standards               |
+| [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md) | Development workflow    |
 
 ---
 
@@ -495,5 +496,6 @@ For additional guidance, refer to:
 * [DATABASE_DESIGN.md](./DATABASE_DESIGN.md)
 * [TESTING_GUIDE.md](./TESTING_GUIDE.md)
 * [SECURITY.md](./SECURITY.md)
+* [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md)
 
 Together, these documents define the technical foundation, architecture, engineering practices, and implementation standards for the Wealth Manager platform.

@@ -38,6 +38,7 @@ All database changes must comply with the standards defined in this document.
 | [NAMING_CONVENTIONS.md](./NAMING_CONVENTIONS.md) | Naming standards    |
 | [SECURITY.md](./SECURITY.md)                     | Database security   |
 | [TESTING_GUIDE.md](./TESTING_GUIDE.md)           | Database testing    |
+| [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md) | Development workflow |
 
 ---
 
@@ -517,5 +518,6 @@ For additional guidance, refer to:
 * [NAMING_CONVENTIONS.md](./NAMING_CONVENTIONS.md)
 * [SECURITY.md](./SECURITY.md)
 * [TESTING_GUIDE.md](./TESTING_GUIDE.md)
+* [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md)
 
 The database is a core part of the Wealth Manager platform. Schema changes should be carefully designed, reviewed, tested, and version-controlled to preserve data integrity and long-term maintainability.

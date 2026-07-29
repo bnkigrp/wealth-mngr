@@ -27,16 +27,17 @@ This document serves as the primary architectural reference for all developers.
 
 # 2. Related Documents
 
-| Document                                        | Purpose                              |
-| ----------------------------------------------- | ------------------------------------ |
-| [PROJECT_BRIEF.md](./PROJECT_BRIEF.md)           | Project vision and scope             |
-| [SOLUTION_INTENT.md](./SOLUTION_INTENT.md)       | Engineering vision and design intent |
-| [TECH_STACK.md](./TECH_STACK.md)                 | Technology stack                     |
-| [CODING_STANDARDS.md](./CODING_STANDARDS.md)     | Coding and engineering standards     |
-| [NAMING_CONVENTIONS.md](./NAMING_CONVENTIONS.md) | Naming conventions                   |
-| [DATABASE_DESIGN.md](./DATABASE_DESIGN.md)       | Database architecture                |
-| [API_GUIDELINES.md](./API_GUIDELINES.md)         | REST API standards                   |
-| [SECURITY.md](./SECURITY.md)                     | Security architecture                |
+| Document                                                  | Purpose                              |
+| ---------------------------------------------------------- | ------------------------------------ |
+| [PROJECT_BRIEF.md](./PROJECT_BRIEF.md)                     | Project vision and scope             |
+| [SOLUTION_INTENT.md](./SOLUTION_INTENT.md)                 | Engineering vision and design intent |
+| [TECH_STACK.md](./TECH_STACK.md)                           | Technology stack                     |
+| [CODING_STANDARDS.md](./CODING_STANDARDS.md)               | Coding and engineering standards     |
+| [NAMING_CONVENTIONS.md](./NAMING_CONVENTIONS.md)           | Naming conventions                   |
+| [DATABASE_DESIGN.md](./DATABASE_DESIGN.md)                 | Database architecture                |
+| [API_GUIDELINES.md](./API_GUIDELINES.md)                   | REST API standards                   |
+| [SECURITY.md](./SECURITY.md)                               | Security architecture                |
+| [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md)   | Development workflow and process     |
 
 ---
 

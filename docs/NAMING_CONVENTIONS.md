@@ -1,5 +1,3 @@
-set
-
 # Naming Conventions
 
 ## Purpose

@@ -35,6 +35,7 @@ These standards apply to all application components, environments, APIs, databas
 | [API_GUIDELINES.md](./API_GUIDELINES.md)     | REST API security          |
 | [DATABASE_DESIGN.md](./DATABASE_DESIGN.md)   | Database security          |
 | [TESTING_GUIDE.md](./TESTING_GUIDE.md)       | Security testing practices |
+| [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md) | Development workflow |
 
 ---
 
@@ -422,5 +423,6 @@ Additional guidance is available in:
 * [TECH_STACK.md](./TECH_STACK.md)
 * [DATABASE_DESIGN.md](./DATABASE_DESIGN.md)
 * [TESTING_GUIDE.md](./TESTING_GUIDE.md)
+* [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md)
 
 Security is a shared responsibility. Every contributor is expected to follow these standards throughout the software development lifecycle.

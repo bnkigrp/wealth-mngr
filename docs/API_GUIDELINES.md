@@ -33,6 +33,7 @@ These guidelines apply to all HTTP APIs exposed by the application.
 | [CODING_STANDARDS.md](./CODING_STANDARDS.md)     | Development standards |
 | [NAMING_CONVENTIONS.md](./NAMING_CONVENTIONS.md) | Naming standards      |
 | [SECURITY.md](./SECURITY.md)                     | Security guidelines   |
+| [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md) | Development workflow |
 
 ---
 
@@ -502,5 +503,6 @@ For additional guidance, refer to:
 * [NAMING_CONVENTIONS.md](./NAMING_CONVENTIONS.md)
 * [SECURITY.md](./SECURITY.md)
 * [TESTING_GUIDE.md](./TESTING_GUIDE.md)
+* [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md)
 
 These documents together define the standards for designing, implementing, documenting, and maintaining APIs in the Wealth Manager platform.

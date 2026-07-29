@@ -58,6 +58,7 @@ The following documents define the project vision, architecture, standards, and 
 | [API_GUIDELINES.md](./API_GUIDELINES.md)         | REST API design standards, request/response conventions, versioning, and error handling.                                               |
 | [TESTING_GUIDE.md](./TESTING_GUIDE.md)           | Unit testing, integration testing, Testcontainers, code coverage, and testing best practices.                                          |
 | [SECURITY.md](./SECURITY.md)                     | Security architecture, authentication, authorization, secret management, and secure coding practices.                                  |
+| [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md) | Development workflow, branching strategy, and process guidelines.                                                                |
 | [ROADMAP.md](./ROADMAP.md)                       | Planned features, future enhancements, milestones, and release roadmap.                                                                |
 
 > **Important**
@@ -536,5 +537,6 @@ For additional standards, refer to:
 * `DATABASE_DESIGN.md`
 * `TESTING_GUIDE.md`
 * `SECURITY.md`
+* `DEVELOPMENT_GUIDELINES.md`
 
 Together, these documents define the engineering standards for the Wealth Manager platform.

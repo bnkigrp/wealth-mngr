@@ -35,6 +35,7 @@ Every developer should understand this document before creating or modifying mod
 | [CODING_STANDARDS.md](./CODING_STANDARDS.md)     | Coding standards      |
 | [NAMING_CONVENTIONS.md](./NAMING_CONVENTIONS.md) | Naming standards      |
 | [API_GUIDELINES.md](./API_GUIDELINES.md)         | REST API standards    |
+| [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md) | Development workflow |
 
 ---
 
@@ -502,3 +503,4 @@ For additional guidance, refer to:
 * [DATABASE_DESIGN.md](./DATABASE_DESIGN.md)
 * [TESTING_GUIDE.md](./TESTING_GUIDE.md)
 * [SECURITY.md](./SECURITY.md)
+* [DEVELOPMENT_GUIDELINES.md](./DEVELOPMENT_GUIDELINES.md)
