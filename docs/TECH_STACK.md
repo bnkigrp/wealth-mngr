@@ -48,12 +48,12 @@ All contributors should use the versions specified in this document unless an ap
 | Category                | Technology                | Version                       |
 | ----------------------- | ------------------------- | ----------------------------- |
 | JDK                     | Java                      | **21.0.12 LTS**         |
-| Framework               | Spring Framework          | **7.0.2**               |
-| Framework               | Spring Boot               | **4.0.1**               |
-| ORM                     | Hibernate ORM             | **7.1.11.Final**        |
+| Framework               | Spring Framework          | **7.0.8**               |
+| Framework               | Spring Boot               | **4.1.0**               |
+| ORM                     | Hibernate ORM             | **7.1.34.Final**        |
 | Persistence             | Jakarta Persistence (JPA) | **3.2**                 |
-| Build Tool              | Apache Maven              | **3.9.11**              |
-| Database                | PostgreSQL                | **17**                  |
+| Build Tool              | Apache Maven              | **3.9.16**              |
+| Database                | PostgreSQL                | **17.10**               |
 | Migration               | Flyway                    | Spring Boot Managed           |
 | API Documentation       | Springdoc OpenAPI         | Compatible with Spring Boot 4 |
 | Object Mapping          | MapStruct                 | Latest compatible             |
@@ -64,7 +64,7 @@ All contributors should use the versions specified in this document unless an ap
 | Mocking                 | Mockito                   | Latest compatible             |
 | Integration Testing     | Testcontainers            | Latest compatible             |
 | Assertions              | AssertJ                   | Latest compatible             |
-| Build Wrapper           | Maven Wrapper             | 3.9.11                        |
+| Build Wrapper           | Maven Wrapper             | 3.9.16                        |
 | Containerization        | Docker                    | Latest Stable                 |
 | Container Orchestration | Docker Compose            | Latest Stable                 |
 | Version Control         | Git                       | Latest Stable                 |
@@ -93,7 +93,7 @@ Developers should use Java 21 features where appropriate while prioritizing read
 
 # 5. Framework
 
-## Spring Framework 7.0.2
+## Spring Framework 7.0.8
 
 Spring provides:
 
@@ -108,7 +108,7 @@ Business logic should remain independent of Spring-specific APIs whenever practi
 
 ---
 
-## Spring Boot 4.0.1
+## Spring Boot 4.1.0
 
 Spring Boot provides:
 
@@ -125,7 +125,7 @@ Boot serves as the application's runtime framework.
 
 # 6. Persistence Layer
 
-## Hibernate ORM 7.1.11.Final
+## Hibernate ORM 7.1.34.Final
 
 Responsibilities:
 
@@ -152,7 +152,7 @@ Business logic should never depend directly on JPA annotations or APIs.
 
 # 7. Database
 
-## PostgreSQL 17
+## PostgreSQL 17.10
 
 Primary database features:
 
@@ -309,7 +309,7 @@ Used for:
 
 # 14. Build Tool
 
-## Apache Maven 3.9.11
+## Apache Maven 3.9.16
 
 Responsibilities:
 
@@ -443,12 +443,12 @@ Recommended utilities:
 # 21. Version Compatibility
 
 | Component                  | Compatible With                           |
-| -------------------------- | ----------------------------------------- |
-| Java 21.0.12               | Spring Framework 7.0.2, Spring Boot 4.0.1 |
-| Spring Framework 7.0.2     | Spring Boot 4.0.1                         |
-| Spring Boot 4.0.1          | Hibernate ORM 7.1.11.Final                |
-| Hibernate ORM 7.1.11.Final | PostgreSQL 17                             |
-| Maven 3.9.11               | Java 21.0.12                              |
+| --------------------------- | ----------------------------------------- |
+| Java 21.0.12                | Spring Framework 7.0.8, Spring Boot 4.1.0 |
+| Spring Framework 7.0.8      | Spring Boot 4.1.0                         |
+| Spring Boot 4.1.0           | Hibernate ORM 7.1.34.Final                |
+| Hibernate ORM 7.1.34.Final  | PostgreSQL 17.10                          |
+| Maven 3.9.16                | Java 21.0.12                              |
 
 > The project should be validated against the complete dependency tree after upgrades to ensure compatibility and avoid version conflicts.
 

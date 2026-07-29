@@ -110,12 +110,12 @@ These capabilities are planned for future releases.
 | Component           | Version             |
 | ------------------- | ------------------- |
 | Java                | 21.0.12 LTS         |
-| Maven               | 3.9.11              |
-| Spring Boot         | 4.0.1               |
-| Spring Framework    | 7.0.2               |
-| Hibernate ORM       | 7.1.11.Final        |
+| Maven               | 3.9.16              |
+| Spring Boot         | 4.1.0               |
+| Spring Framework    | 7.0.8               |
+| Hibernate ORM       | 7.1.34.Final        |
 | Jakarta Persistence | 3.2                 |
-| PostgreSQL          | 17                  |
+| PostgreSQL          | 17.10               |
 | Flyway              | Spring Boot managed |
 | MapStruct           | 1.6.x               |
 | Apache POI          | 5.x                 |

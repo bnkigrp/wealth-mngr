@@ -48,8 +48,8 @@ The project uses:
 
 | Component       | Technology                    |
 | --------------- | ----------------------------- |
-| Database        | PostgreSQL 17                 |
-| ORM             | Hibernate ORM 7.1.11.Final    |
+| Database        | PostgreSQL 17.10              |
+| ORM             | Hibernate ORM 7.1.34.Final    |
 | Persistence API | Jakarta Persistence (JPA 3.2) |
 | Migration Tool  | Flyway                        |
 

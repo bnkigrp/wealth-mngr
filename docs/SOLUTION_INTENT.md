@@ -117,7 +117,7 @@ Each broker will implement a common Broker Port interface.
 
 # Persistence Strategy
 
-* PostgreSQL 17
+* PostgreSQL 17.10
 * Hibernate ORM
 * Flyway migrations
 * Repository implementations only inside the PostgreSQL adapter
