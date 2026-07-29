@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17.10
+    container_name: wealth-manager-postgres
+    environment:
+      POSTGRES_DB: wealth_manager
+      POSTGRES_USER: wealth_manager
+      POSTGRES_PASSWORD: wealth_manager
+    ports:
+      - "5432:5432"
+    volumes:
+      - wealth-manager-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  wealth-manager-postgres-data:

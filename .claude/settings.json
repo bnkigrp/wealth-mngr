@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -B validate)",
+      "WebFetch(domain:repo1.maven.org)",
+      "WebFetch(domain:mvnrepository.com)",
+      "Bash(./mvnw -B validate -e)",
+      "Bash(./mvnw -B compile)",
+      "Bash(./mvnw -B test -pl wm-bootstrap)",
+      "Bash(find ~/.m2/repository/org/testcontainers/testcontainers-bom/2.0.5 -type f 2>&1)",
+      "Read(//c/Users/plamr/.m2/repository/org/testcontainers/testcontainers-bom/2.0.5/**)",
+      "Bash(grep -A2 \"<artifactId>junit-jupiter</artifactId>\\\\|<artifactId>postgresql</artifactId>\" ~/.m2/repository/org/testcontainers/testcontainers-bom/2.0.5/testcontainers-bom-2.0.5.pom)",
+      "Bash(grep -B1 -A2 \"<artifactId>\" ~/.m2/repository/org/testcontainers/testcontainers-bom/2.0.5/testcontainers-bom-2.0.5.pom | grep -i \"postgres\\\\|junit\" -A2 -B2)",
+      "Bash(./mvnw -B clean test-compile -pl wm-bootstrap -Dmaven.compiler.showDeprecation=true)"
+    ]
+  }
+}
