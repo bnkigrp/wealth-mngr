@@ -133,15 +133,15 @@ Use lowercase snake_case.
 Examples:
 
 ```text
-users
-broker_accounts
-portfolios
-holdings
-positions
-orders
-trades
-securities
-dividends
+user_account
+broker_account
+portfolio
+holding
+position
+order_history
+trade
+security
+dividend
 ```
 
 Avoid:
