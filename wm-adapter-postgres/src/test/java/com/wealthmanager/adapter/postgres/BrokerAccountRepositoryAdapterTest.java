@@ -46,9 +46,20 @@ class BrokerAccountRepositoryAdapterTest extends AbstractPostgresAdapterTest {
     }
 
     @Test
+    void shouldFindByBrokerAndClientId() {
+        Long userId = createUser();
+        String clientId = uniqueClientId();
+        BrokerAccount saved = adapter.save(new BrokerAccount(
+                null, userId, BrokerName.ZERODHA, clientId, BrokerAccountStatus.ACTIVE, NOW, NOW, NOW));
+
+        assertThat(adapter.findByBrokerAndClientId(BrokerName.ZERODHA, clientId)).contains(saved);
+    }
+
+    @Test
     void shouldReturnEmptyWhenNotFound() {
         assertThat(adapter.findById(-1L)).isEmpty();
         assertThat(adapter.findByUserId(-1L)).isEmpty();
+        assertThat(adapter.findByBrokerAndClientId(BrokerName.ZERODHA, "missing-" + UUID.randomUUID())).isEmpty();
     }
 
     private Long createUser() {

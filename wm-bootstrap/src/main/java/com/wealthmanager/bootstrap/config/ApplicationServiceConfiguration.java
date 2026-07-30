@@ -1,10 +1,13 @@
 package com.wealthmanager.bootstrap.config;
 
+import com.wealthmanager.application.BrokerAccountService;
+import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.OrderService;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SecurityService;
 import com.wealthmanager.application.TradeService;
 import com.wealthmanager.application.UserService;
+import com.wealthmanager.ports.BrokerAccountRepositoryPort;
 import com.wealthmanager.ports.HoldingRepositoryPort;
 import com.wealthmanager.ports.OrderRepositoryPort;
 import com.wealthmanager.ports.PortfolioRepositoryPort;
@@ -67,5 +70,17 @@ public class ApplicationServiceConfiguration {
             TradeRepositoryPort tradeRepositoryPort,
             Clock clock) {
         return new TradeService(portfolioRepositoryPort, securityRepositoryPort, tradeRepositoryPort, clock);
+    }
+
+    @Bean
+    public BrokerAccountService brokerAccountService(
+            UserRepositoryPort userRepositoryPort, BrokerAccountRepositoryPort brokerAccountRepositoryPort, Clock clock) {
+        return new BrokerAccountService(userRepositoryPort, brokerAccountRepositoryPort, clock);
+    }
+
+    @Bean
+    public CalculatePortfolioValueUseCase calculatePortfolioValueUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort, HoldingRepositoryPort holdingRepositoryPort) {
+        return new CalculatePortfolioValueUseCase(portfolioRepositoryPort, holdingRepositoryPort);
     }
 }

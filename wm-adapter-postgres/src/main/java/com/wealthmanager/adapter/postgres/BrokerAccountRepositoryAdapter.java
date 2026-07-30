@@ -3,6 +3,7 @@ package com.wealthmanager.adapter.postgres;
 import com.wealthmanager.adapter.postgres.mapper.BrokerAccountMapper;
 import com.wealthmanager.adapter.postgres.repository.BrokerAccountRepository;
 import com.wealthmanager.domain.BrokerAccount;
+import com.wealthmanager.domain.BrokerName;
 import com.wealthmanager.ports.BrokerAccountRepositoryPort;
 import java.util.List;
 import java.util.Optional;
@@ -32,5 +33,10 @@ public class BrokerAccountRepositoryAdapter implements BrokerAccountRepositoryPo
     @Override
     public List<BrokerAccount> findByUserId(Long userId) {
         return repository.findByUserId(userId).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public Optional<BrokerAccount> findByBrokerAndClientId(BrokerName broker, String clientId) {
+        return repository.findByBrokerAndClientId(broker, clientId).map(mapper::toDomain);
     }
 }

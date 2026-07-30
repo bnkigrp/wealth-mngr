@@ -15,6 +15,7 @@ import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapperImpl;
+import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.Holding;
@@ -25,6 +26,7 @@ import com.wealthmanager.domain.PositionType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -49,6 +51,9 @@ class PortfolioControllerTest {
 
     @MockitoBean
     private PortfolioService portfolioService;
+
+    @MockitoBean
+    private CalculatePortfolioValueUseCase calculatePortfolioValueUseCase;
 
     @Test
     void shouldCreatePortfolio() throws Exception {
@@ -142,6 +147,27 @@ class PortfolioControllerTest {
         when(portfolioService.listHoldings(10L)).thenThrow(new NotFoundException("Portfolio not found: 10"));
 
         mockMvc.perform(get("/api/v1/portfolios/10/holdings"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldCalculatePortfolioValue() throws Exception {
+        when(calculatePortfolioValueUseCase.calculatePortfolioValue(10L))
+                .thenReturn(Map.of("USD", new BigDecimal("1250"), "INR", new BigDecimal("50000")));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/value"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.USD").value(1250))
+                .andExpect(jsonPath("$.data.INR").value(50000));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenCalculatingValueForMissingPortfolio() throws Exception {
+        when(calculatePortfolioValueUseCase.calculatePortfolioValue(10L))
+                .thenThrow(new NotFoundException("Portfolio not found: 10"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/value"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }

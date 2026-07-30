@@ -11,12 +11,15 @@ import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapper;
+import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.Portfolio;
 import com.wealthmanager.domain.Position;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PortfolioController {
 
     private final PortfolioService portfolioService;
+    private final CalculatePortfolioValueUseCase calculatePortfolioValueUseCase;
     private final PortfolioDtoMapper portfolioDtoMapper;
     private final HoldingDtoMapper holdingDtoMapper;
     private final PositionDtoMapper positionDtoMapper;
@@ -37,11 +41,13 @@ public class PortfolioController {
 
     public PortfolioController(
             PortfolioService portfolioService,
+            CalculatePortfolioValueUseCase calculatePortfolioValueUseCase,
             PortfolioDtoMapper portfolioDtoMapper,
             HoldingDtoMapper holdingDtoMapper,
             PositionDtoMapper positionDtoMapper,
             MoneyDtoMapper moneyDtoMapper) {
         this.portfolioService = portfolioService;
+        this.calculatePortfolioValueUseCase = calculatePortfolioValueUseCase;
         this.portfolioDtoMapper = portfolioDtoMapper;
         this.holdingDtoMapper = holdingDtoMapper;
         this.positionDtoMapper = positionDtoMapper;
@@ -101,5 +107,11 @@ public class PortfolioController {
         List<PositionDto> positions =
                 portfolioService.listPositions(portfolioId).stream().map(positionDtoMapper::toDto).toList();
         return ApiResponse.success(positions, "Positions retrieved successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/value")
+    public ApiResponse<Map<String, BigDecimal>> calculateValue(@PathVariable Long portfolioId) {
+        Map<String, BigDecimal> value = calculatePortfolioValueUseCase.calculatePortfolioValue(portfolioId);
+        return ApiResponse.success(value, "Portfolio value calculated successfully.");
     }
 }
