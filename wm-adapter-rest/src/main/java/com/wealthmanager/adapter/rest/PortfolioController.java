@@ -88,4 +88,18 @@ public class PortfolioController {
                 moneyDtoMapper.toDomain(request.lastPrice()));
         return ApiResponse.success(positionDtoMapper.toDto(position), "Position added successfully.");
     }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/holdings")
+    public ApiResponse<List<HoldingDto>> listHoldings(@PathVariable Long portfolioId) {
+        List<HoldingDto> holdings =
+                portfolioService.listHoldings(portfolioId).stream().map(holdingDtoMapper::toDto).toList();
+        return ApiResponse.success(holdings, "Holdings retrieved successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/positions")
+    public ApiResponse<List<PositionDto>> listPositions(@PathVariable Long portfolioId) {
+        List<PositionDto> positions =
+                portfolioService.listPositions(portfolioId).stream().map(positionDtoMapper::toDto).toList();
+        return ApiResponse.success(positions, "Positions retrieved successfully.");
+    }
 }

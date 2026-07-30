@@ -143,4 +143,43 @@ class PortfolioServiceTest {
 
         assertThat(result).isEqualTo(expected);
     }
+
+    @Test
+    void shouldListHoldingsForPortfolio() {
+        when(portfolioRepositoryPort.findById(10L)).thenReturn(Optional.of(new Portfolio(10L, 1L, "Retirement", NOW, NOW)));
+        Money price = new Money(BigDecimal.TEN, "USD");
+        List<Holding> holdings = List.of(new Holding(30L, 10L, 20L, BigDecimal.ONE, price, price, NOW, NOW));
+        when(holdingRepositoryPort.findByPortfolioId(10L)).thenReturn(holdings);
+
+        assertThat(service.listHoldings(10L)).isEqualTo(holdings);
+    }
+
+    @Test
+    void shouldThrowWhenListingHoldingsForMissingPortfolio() {
+        when(portfolioRepositoryPort.findById(10L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.listHoldings(10L)).isInstanceOf(NotFoundException.class);
+
+        verifyNoInteractions(holdingRepositoryPort);
+    }
+
+    @Test
+    void shouldListPositionsForPortfolio() {
+        when(portfolioRepositoryPort.findById(10L)).thenReturn(Optional.of(new Portfolio(10L, 1L, "Retirement", NOW, NOW)));
+        Money price = new Money(BigDecimal.TEN, "USD");
+        List<Position> positions =
+                List.of(new Position(40L, 10L, 20L, PositionType.NET, BigDecimal.ONE, price, price, NOW, NOW));
+        when(positionRepositoryPort.findByPortfolioId(10L)).thenReturn(positions);
+
+        assertThat(service.listPositions(10L)).isEqualTo(positions);
+    }
+
+    @Test
+    void shouldThrowWhenListingPositionsForMissingPortfolio() {
+        when(portfolioRepositoryPort.findById(10L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.listPositions(10L)).isInstanceOf(NotFoundException.class);
+
+        verifyNoInteractions(positionRepositoryPort);
+    }
 }

@@ -51,6 +51,16 @@ public class PortfolioService {
         return portfolioRepositoryPort.findByUserId(userId);
     }
 
+    public List<Holding> listHoldings(Long portfolioId) {
+        requirePortfolio(portfolioId);
+        return holdingRepositoryPort.findByPortfolioId(portfolioId);
+    }
+
+    public List<Position> listPositions(Long portfolioId) {
+        requirePortfolio(portfolioId);
+        return positionRepositoryPort.findByPortfolioId(portfolioId);
+    }
+
     public Holding addHolding(Long portfolioId, Long securityId, BigDecimal quantity, Money averagePrice, Money lastPrice) {
         requirePortfolio(portfolioId);
         requireSecurity(securityId);

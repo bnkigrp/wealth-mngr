@@ -20,6 +20,8 @@ import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.Money;
 import com.wealthmanager.domain.Portfolio;
+import com.wealthmanager.domain.Position;
+import com.wealthmanager.domain.PositionType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -109,5 +111,38 @@ class PortfolioControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.id").value(30))
                 .andExpect(jsonPath("$.data.averagePrice.currency").value("USD"));
+    }
+
+    @Test
+    void shouldListHoldings() throws Exception {
+        Money price = new Money(new BigDecimal("100"), "USD");
+        when(portfolioService.listHoldings(10L))
+                .thenReturn(List.of(new Holding(30L, 10L, 20L, BigDecimal.TEN, price, price, NOW, NOW)));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/holdings"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].id").value(30));
+    }
+
+    @Test
+    void shouldListPositions() throws Exception {
+        Money price = new Money(new BigDecimal("100"), "USD");
+        when(portfolioService.listPositions(10L))
+                .thenReturn(List.of(new Position(40L, 10L, 20L, PositionType.NET, BigDecimal.TEN, price, price, NOW, NOW)));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/positions"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].positionType").value("NET"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenListingHoldingsForMissingPortfolio() throws Exception {
+        when(portfolioService.listHoldings(10L)).thenThrow(new NotFoundException("Portfolio not found: 10"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/holdings"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }
 }
