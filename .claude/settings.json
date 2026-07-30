@@ -30,7 +30,26 @@
       "Read(//c/Users/plamr/.m2/repository/org/hibernate/orm/**)",
       "Bash(timeout 280 ./mvnw -pl wm-bootstrap -am test)",
       "Bash(./mvnw -q -pl wm-adapter-postgres -am test-compile)",
-      "Bash(./mvnw -pl wm-bootstrap -am test)"
+      "Bash(./mvnw -pl wm-bootstrap -am test)",
+      "Bash(docker compose *)",
+      "PowerShell(Get-Command docker -ErrorAction SilentlyContinue)",
+      "PowerShell(docker version 2>&1)",
+      "Bash(env)",
+      "Read(//c/Users/plamr/**)",
+      "Read(//d//**)",
+      "Bash(./mvnw help:describe -Dplugin=org.springframework.boot:spring-boot-maven-plugin -Dgoal=test-run)",
+      "Bash(./mvnw -q help:describe -Dplugin=org.springframework.boot:spring-boot-maven-plugin -Dgoal=test-run)",
+      "Bash(./mvnw -pl wm-bootstrap help:describe -Dplugin=org.springframework.boot:spring-boot-maven-plugin -Dgoal=test-run)",
+      "Bash(./mvnw -q -pl wm-bootstrap -am test-compile)",
+      "Bash(nohup ../mvnw spring-boot:test-run)",
+      "Bash(echo \"PID:$!\")",
+      "Bash(./mvnw -q install -DskipTests)",
+      "Bash(netstat -ano)",
+      "Bash(taskkill //PID 7420 //F)",
+      "Bash(tasklist //FI \"PID eq 7420\" //V)",
+      "Bash(nohup ../mvnw spring-boot:test-run -Dspring-boot.run.arguments=\"--server.port=8090\")",
+      "Bash(curl -s http://localhost:8090/api/v1/api-docs)",
+      "Bash(taskkill //PID 11272 //T //F)"
     ]
   }
 }
