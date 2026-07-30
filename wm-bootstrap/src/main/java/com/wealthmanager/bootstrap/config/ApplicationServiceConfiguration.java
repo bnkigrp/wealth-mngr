@@ -1,12 +1,16 @@
 package com.wealthmanager.bootstrap.config;
 
+import com.wealthmanager.application.OrderService;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SecurityService;
+import com.wealthmanager.application.TradeService;
 import com.wealthmanager.application.UserService;
 import com.wealthmanager.ports.HoldingRepositoryPort;
+import com.wealthmanager.ports.OrderRepositoryPort;
 import com.wealthmanager.ports.PortfolioRepositoryPort;
 import com.wealthmanager.ports.PositionRepositoryPort;
 import com.wealthmanager.ports.SecurityRepositoryPort;
+import com.wealthmanager.ports.TradeRepositoryPort;
 import com.wealthmanager.ports.UserRepositoryPort;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
@@ -45,5 +49,23 @@ public class ApplicationServiceConfiguration {
     @Bean
     public SecurityService securityService(SecurityRepositoryPort securityRepositoryPort, Clock clock) {
         return new SecurityService(securityRepositoryPort, clock);
+    }
+
+    @Bean
+    public OrderService orderService(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            SecurityRepositoryPort securityRepositoryPort,
+            OrderRepositoryPort orderRepositoryPort,
+            Clock clock) {
+        return new OrderService(portfolioRepositoryPort, securityRepositoryPort, orderRepositoryPort, clock);
+    }
+
+    @Bean
+    public TradeService tradeService(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            SecurityRepositoryPort securityRepositoryPort,
+            TradeRepositoryPort tradeRepositoryPort,
+            Clock clock) {
+        return new TradeService(portfolioRepositoryPort, securityRepositoryPort, tradeRepositoryPort, clock);
     }
 }
