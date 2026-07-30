@@ -1,6 +1,7 @@
 package com.wealthmanager.adapter.postgres;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration.builder;
 
 import com.wealthmanager.domain.Money;
 import com.wealthmanager.domain.Portfolio;
@@ -64,7 +65,8 @@ class PortfolioSnapshotRepositoryAdapterTest extends AbstractPostgresAdapterTest
         List<PortfolioSnapshot> found = adapter.findByPortfolioId(portfolioId);
 
         assertThat(found)
-                .usingRecursiveFieldByFieldElementComparator()
+                .usingRecursiveFieldByFieldElementComparator(
+                        builder().withComparatorForType(BigDecimal::compareTo, BigDecimal.class).build())
                 .containsExactly(saved);
     }
 

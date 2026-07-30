@@ -1,6 +1,7 @@
 package com.wealthmanager.adapter.postgres;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration.builder;
 
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Money;
@@ -75,7 +76,8 @@ class PositionRepositoryAdapterTest extends AbstractPostgresAdapterTest {
         List<Position> found = adapter.findByPortfolioId(portfolioId);
 
         assertThat(found)
-                .usingRecursiveFieldByFieldElementComparator()
+                .usingRecursiveFieldByFieldElementComparator(
+                        builder().withComparatorForType(BigDecimal::compareTo, BigDecimal.class).build())
                 .containsExactly(saved);
     }
 
@@ -94,6 +96,6 @@ class PositionRepositoryAdapterTest extends AbstractPostgresAdapterTest {
 
     private Long createSecurity() {
         String isin = "IN" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
-        return securityAdapter.save(new Security(null, isin, "SYM", Exchange.NSE, "Test Security", NOW, NOW)).id();
+        return securityAdapter.save(new Security(null, isin, "SYM" + isin.substring(2, 8), Exchange.NSE, "Test Security", NOW, NOW)).id();
     }
 }

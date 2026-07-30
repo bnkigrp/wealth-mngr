@@ -27,7 +27,10 @@
       "Bash(./mvnw -q -pl wm-adapter-postgres -am compile)",
       "Bash(./mvnw -pl wm-adapter-postgres -am test)",
       "Bash(V=7.0.8; find ~/.m2/repository/org/hibernate/orm -maxdepth 1 -type d 2>/dev/null | head -5)",
-      "Read(//c/Users/plamr/.m2/repository/org/hibernate/orm/**)"
+      "Read(//c/Users/plamr/.m2/repository/org/hibernate/orm/**)",
+      "Bash(timeout 280 ./mvnw -pl wm-bootstrap -am test)",
+      "Bash(./mvnw -q -pl wm-adapter-postgres -am test-compile)",
+      "Bash(./mvnw -pl wm-bootstrap -am test)"
     ]
   }
 }
