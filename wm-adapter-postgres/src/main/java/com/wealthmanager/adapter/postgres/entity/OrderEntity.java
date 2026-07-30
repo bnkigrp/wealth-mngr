@@ -47,8 +47,8 @@ public class OrderEntity {
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "amount", column = @Column(name = "price_amount")),
-        @AttributeOverride(name = "currency", column = @Column(name = "price_currency"))
+        @AttributeOverride(name = "amount", column = @Column(name = "price_amount", precision = 20, scale = 8)),
+        @AttributeOverride(name = "currency", column = @Column(name = "price_currency", length = 3))
     })
     private MoneyEmbeddable price;
 

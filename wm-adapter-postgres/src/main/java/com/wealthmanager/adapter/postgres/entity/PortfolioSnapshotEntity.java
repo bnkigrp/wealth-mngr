@@ -28,22 +28,34 @@ public class PortfolioSnapshotEntity {
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "amount", column = @Column(name = "total_value_amount", nullable = false)),
-        @AttributeOverride(name = "currency", column = @Column(name = "total_value_currency", nullable = false))
+        @AttributeOverride(
+                name = "amount",
+                column = @Column(name = "total_value_amount", nullable = false, precision = 20, scale = 8)),
+        @AttributeOverride(
+                name = "currency",
+                column = @Column(name = "total_value_currency", nullable = false, length = 3))
     })
     private MoneyEmbeddable totalValue;
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "amount", column = @Column(name = "total_investment_amount", nullable = false)),
-        @AttributeOverride(name = "currency", column = @Column(name = "total_investment_currency", nullable = false))
+        @AttributeOverride(
+                name = "amount",
+                column = @Column(name = "total_investment_amount", nullable = false, precision = 20, scale = 8)),
+        @AttributeOverride(
+                name = "currency",
+                column = @Column(name = "total_investment_currency", nullable = false, length = 3))
     })
     private MoneyEmbeddable totalInvestment;
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "amount", column = @Column(name = "total_pnl_amount", nullable = false)),
-        @AttributeOverride(name = "currency", column = @Column(name = "total_pnl_currency", nullable = false))
+        @AttributeOverride(
+                name = "amount",
+                column = @Column(name = "total_pnl_amount", nullable = false, precision = 20, scale = 8)),
+        @AttributeOverride(
+                name = "currency",
+                column = @Column(name = "total_pnl_currency", nullable = false, length = 3))
     })
     private MoneyEmbeddable totalPnl;
 

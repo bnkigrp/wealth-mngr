@@ -14,7 +14,20 @@
       "Bash(./mvnw -B clean test-compile -pl wm-bootstrap -Dmaven.compiler.showDeprecation=true)",
       "Bash(./mvnw -q -pl wm-adapter-rest -am test)",
       "Bash(./mvnw -q -pl wm-application,wm-adapter-rest -am test)",
-      "Bash(./mvnw -q test-compile)"
+      "Bash(./mvnw -q test-compile)",
+      "Bash(./mvnw -q -pl wm-application -am test)",
+      "Bash(./mvnw -q compile)",
+      "Bash(./mvnw -q -pl wm-application,wm-adapter-rest,wm-bootstrap -am test)",
+      "Bash(./mvnw -q -pl wm-bootstrap -am compile)",
+      "Bash(./mvnw -pl wm-adapter-postgres -am test -Dtest=UserRepositoryAdapterTest -Dsurefire.failIfNoSpecifiedTests=false)",
+      "Read(//tmp/**)",
+      "Bash(grep -n -i \"flyway\\\\|migrat\" /tmp/pgtest.log | head -40)",
+      "Read(//c/Users/plamr/.m2/repository/org/springframework/boot/**)",
+      "Read(//c/Users/plamr/.m2/repository/org/springframework/boot/spring-boot-dependencies/4.1.0/**)",
+      "Bash(./mvnw -q -pl wm-adapter-postgres -am compile)",
+      "Bash(./mvnw -pl wm-adapter-postgres -am test)",
+      "Bash(V=7.0.8; find ~/.m2/repository/org/hibernate/orm -maxdepth 1 -type d 2>/dev/null | head -5)",
+      "Read(//c/Users/plamr/.m2/repository/org/hibernate/orm/**)"
     ]
   }
 }

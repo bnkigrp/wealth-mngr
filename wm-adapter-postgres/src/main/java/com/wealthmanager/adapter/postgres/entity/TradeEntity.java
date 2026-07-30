@@ -44,8 +44,12 @@ public class TradeEntity {
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "amount", column = @Column(name = "price_amount", nullable = false)),
-        @AttributeOverride(name = "currency", column = @Column(name = "price_currency", nullable = false))
+        @AttributeOverride(
+                name = "amount",
+                column = @Column(name = "price_amount", nullable = false, precision = 20, scale = 8)),
+        @AttributeOverride(
+                name = "currency",
+                column = @Column(name = "price_currency", nullable = false, length = 3))
     })
     private MoneyEmbeddable price;
 

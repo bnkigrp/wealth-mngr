@@ -1,6 +1,8 @@
 package com.wealthmanager.bootstrap.config;
 
 import com.wealthmanager.application.PortfolioService;
+import com.wealthmanager.application.SecurityService;
+import com.wealthmanager.application.UserService;
 import com.wealthmanager.ports.HoldingRepositoryPort;
 import com.wealthmanager.ports.PortfolioRepositoryPort;
 import com.wealthmanager.ports.PositionRepositoryPort;
@@ -33,5 +35,15 @@ public class ApplicationServiceConfiguration {
                 holdingRepositoryPort,
                 positionRepositoryPort,
                 clock);
+    }
+
+    @Bean
+    public UserService userService(UserRepositoryPort userRepositoryPort, Clock clock) {
+        return new UserService(userRepositoryPort, clock);
+    }
+
+    @Bean
+    public SecurityService securityService(SecurityRepositoryPort securityRepositoryPort, Clock clock) {
+        return new SecurityService(securityRepositoryPort, clock);
     }
 }
