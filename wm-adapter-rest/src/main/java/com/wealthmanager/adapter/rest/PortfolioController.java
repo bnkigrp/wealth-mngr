@@ -1,0 +1,91 @@
+package com.wealthmanager.adapter.rest;
+
+import com.wealthmanager.adapter.rest.dto.AddHoldingRequest;
+import com.wealthmanager.adapter.rest.dto.AddPositionRequest;
+import com.wealthmanager.adapter.rest.dto.ApiResponse;
+import com.wealthmanager.adapter.rest.dto.CreatePortfolioRequest;
+import com.wealthmanager.adapter.rest.dto.HoldingDto;
+import com.wealthmanager.adapter.rest.dto.PortfolioDto;
+import com.wealthmanager.adapter.rest.dto.PositionDto;
+import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapper;
+import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapper;
+import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapper;
+import com.wealthmanager.adapter.rest.mapper.PositionDtoMapper;
+import com.wealthmanager.application.PortfolioService;
+import com.wealthmanager.domain.Holding;
+import com.wealthmanager.domain.Portfolio;
+import com.wealthmanager.domain.Position;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class PortfolioController {
+
+    private final PortfolioService portfolioService;
+    private final PortfolioDtoMapper portfolioDtoMapper;
+    private final HoldingDtoMapper holdingDtoMapper;
+    private final PositionDtoMapper positionDtoMapper;
+    private final MoneyDtoMapper moneyDtoMapper;
+
+    public PortfolioController(
+            PortfolioService portfolioService,
+            PortfolioDtoMapper portfolioDtoMapper,
+            HoldingDtoMapper holdingDtoMapper,
+            PositionDtoMapper positionDtoMapper,
+            MoneyDtoMapper moneyDtoMapper) {
+        this.portfolioService = portfolioService;
+        this.portfolioDtoMapper = portfolioDtoMapper;
+        this.holdingDtoMapper = holdingDtoMapper;
+        this.positionDtoMapper = positionDtoMapper;
+        this.moneyDtoMapper = moneyDtoMapper;
+    }
+
+    @PostMapping("/api/v1/portfolios")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<PortfolioDto> createPortfolio(@Valid @RequestBody CreatePortfolioRequest request) {
+        Portfolio portfolio = portfolioService.createPortfolio(request.userId(), request.name());
+        return ApiResponse.success(portfolioDtoMapper.toDto(portfolio), "Portfolio created successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios")
+    public ApiResponse<List<PortfolioDto>> listPortfolios(@RequestParam Long userId) {
+        List<PortfolioDto> portfolios =
+                portfolioService.listPortfolios(userId).stream().map(portfolioDtoMapper::toDto).toList();
+        return ApiResponse.success(portfolios, "Portfolios retrieved successfully.");
+    }
+
+    @PostMapping("/api/v1/portfolios/{portfolioId}/holdings")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<HoldingDto> addHolding(
+            @PathVariable Long portfolioId, @Valid @RequestBody AddHoldingRequest request) {
+        Holding holding = portfolioService.addHolding(
+                portfolioId,
+                request.securityId(),
+                request.quantity(),
+                moneyDtoMapper.toDomain(request.averagePrice()),
+                moneyDtoMapper.toDomain(request.lastPrice()));
+        return ApiResponse.success(holdingDtoMapper.toDto(holding), "Holding added successfully.");
+    }
+
+    @PostMapping("/api/v1/portfolios/{portfolioId}/positions")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<PositionDto> addPosition(
+            @PathVariable Long portfolioId, @Valid @RequestBody AddPositionRequest request) {
+        Position position = portfolioService.addPosition(
+                portfolioId,
+                request.securityId(),
+                request.positionType(),
+                request.quantity(),
+                moneyDtoMapper.toDomain(request.averagePrice()),
+                moneyDtoMapper.toDomain(request.lastPrice()));
+        return ApiResponse.success(positionDtoMapper.toDto(position), "Position added successfully.");
+    }
+}

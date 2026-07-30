@@ -1,0 +1,113 @@
+package com.wealthmanager.adapter.rest;
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
+import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.PositionDtoMapperImpl;
+import com.wealthmanager.application.PortfolioService;
+import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.Holding;
+import com.wealthmanager.domain.Money;
+import com.wealthmanager.domain.Portfolio;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(PortfolioController.class)
+@Import({
+    GlobalExceptionHandler.class,
+    PortfolioDtoMapperImpl.class,
+    HoldingDtoMapperImpl.class,
+    PositionDtoMapperImpl.class,
+    MoneyDtoMapperImpl.class
+})
+class PortfolioControllerTest {
+
+    private static final Instant NOW = Instant.parse("2026-01-15T09:00:00Z");
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private PortfolioService portfolioService;
+
+    @Test
+    void shouldCreatePortfolio() throws Exception {
+        Portfolio saved = new Portfolio(10L, 1L, "Retirement", NOW, NOW);
+        when(portfolioService.createPortfolio(1L, "Retirement")).thenReturn(saved);
+
+        mockMvc.perform(post("/api/v1/portfolios")
+                        .contentType("application/json")
+                        .content("{\"userId\":1,\"name\":\"Retirement\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.id").value(10))
+                .andExpect(jsonPath("$.data.name").value("Retirement"));
+    }
+
+    @Test
+    void shouldRejectCreatePortfolioWithBlankName() throws Exception {
+        mockMvc.perform(post("/api/v1/portfolios")
+                        .contentType("application/json")
+                        .content("{\"userId\":1,\"name\":\"\"}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("WM-422"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenUserMissing() throws Exception {
+        when(portfolioService.createPortfolio(anyLong(), eq("Retirement")))
+                .thenThrow(new NotFoundException("User not found: 1"));
+
+        mockMvc.perform(post("/api/v1/portfolios")
+                        .contentType("application/json")
+                        .content("{\"userId\":1,\"name\":\"Retirement\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldListPortfolios() throws Exception {
+        when(portfolioService.listPortfolios(1L)).thenReturn(List.of(new Portfolio(10L, 1L, "Retirement", NOW, NOW)));
+
+        mockMvc.perform(get("/api/v1/portfolios").param("userId", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].name").value("Retirement"));
+    }
+
+    @Test
+    void shouldAddHolding() throws Exception {
+        Money price = new Money(new BigDecimal("100"), "USD");
+        when(portfolioService.addHolding(eq(10L), eq(20L), any(), any(), any()))
+                .thenReturn(new Holding(30L, 10L, 20L, BigDecimal.TEN, price, price, NOW, NOW));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/holdings")
+                        .contentType("application/json")
+                        .content(
+                                "{\"securityId\":20,\"quantity\":10,\"averagePrice\":{\"amount\":100,\"currency\":\"USD\"},"
+                                        + "\"lastPrice\":{\"amount\":100,\"currency\":\"USD\"}}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.id").value(30))
+                .andExpect(jsonPath("$.data.averagePrice.currency").value("USD"));
+    }
+}
