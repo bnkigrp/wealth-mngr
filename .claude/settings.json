@@ -51,7 +51,10 @@
       "Bash(curl -s http://localhost:8090/api/v1/api-docs)",
       "Bash(taskkill //PID 11272 //T //F)",
       "Bash(./mvnw -pl wm-application,wm-adapter-rest -am test)",
-      "Bash(./mvnw -pl wm-bootstrap -am test > /tmp/finalfull.log 2>&1; grep -n \"Tests run:\\\\|BUILD\" /tmp/finalfull.log)"
+      "Bash(./mvnw -pl wm-bootstrap -am test > /tmp/finalfull.log 2>&1; grep -n \"Tests run:\\\\|BUILD\" /tmp/finalfull.log)",
+      "Bash(echo \"EXIT:$?\")",
+      "Bash(sed -n '1198,1350p' /tmp/userissue.log)",
+      "Bash(./mvnw clean *)"
     ],
     "additionalDirectories": [
       "\\tmp"
