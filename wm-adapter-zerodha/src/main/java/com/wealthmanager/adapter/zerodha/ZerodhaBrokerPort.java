@@ -1,10 +1,12 @@
 package com.wealthmanager.adapter.zerodha;
 
 import com.wealthmanager.adapter.zerodha.dto.KiteHoldingsResponse;
+import com.wealthmanager.adapter.zerodha.dto.KiteMarginsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteOrdersResponse;
 import com.wealthmanager.adapter.zerodha.dto.KitePositionsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteSessionResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteTradesResponse;
+import com.wealthmanager.domain.BrokerFunds;
 import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
@@ -176,6 +178,34 @@ public class ZerodhaBrokerPort implements BrokerPort {
                 trade.quantity(),
                 price,
                 tradedAt);
+    }
+
+    @Override
+    public List<BrokerFunds> fetchFunds(String accessToken) {
+        KiteMarginsResponse response = restClient
+                .get()
+                .uri("/user/margins")
+                .header("X-Kite-Version", KITE_VERSION)
+                .header("Authorization", "token " + properties.apiKey() + ":" + accessToken)
+                .retrieve()
+                .body(KiteMarginsResponse.class);
+
+        List<BrokerFunds> funds = new ArrayList<>();
+        if (response.data().equity() != null) {
+            funds.add(toBrokerFunds("equity", response.data().equity()));
+        }
+        if (response.data().commodity() != null) {
+            funds.add(toBrokerFunds("commodity", response.data().commodity()));
+        }
+        return funds;
+    }
+
+    private static BrokerFunds toBrokerFunds(String segment, KiteMarginsResponse.Segment segmentData) {
+        return new BrokerFunds(
+                segment,
+                new Money(segmentData.net(), "INR"),
+                new Money(segmentData.available().cash(), "INR"),
+                new Money(segmentData.utilised().debits(), "INR"));
     }
 
     private static OrderStatus mapOrderStatus(String kiteStatus) {

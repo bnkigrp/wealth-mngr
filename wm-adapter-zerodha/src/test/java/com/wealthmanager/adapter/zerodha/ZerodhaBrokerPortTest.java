@@ -6,6 +6,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.wealthmanager.domain.BrokerFunds;
 import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
@@ -175,5 +176,33 @@ class ZerodhaBrokerPortTest {
         assertThat(trade.price().amount()).isEqualByComparingTo(new BigDecimal("1500.5"));
         assertThat(trade.price().currency()).isEqualTo("INR");
         assertThat(trade.tradedAt()).isEqualTo(Instant.parse("2026-01-15T04:00:00Z"));
+    }
+
+    @Test
+    void shouldFetchFunds() {
+        mockServer
+                .expect(requestTo("https://api.kite.trade/user/margins"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("Authorization", "token test-api-key:abc-token"))
+                .andRespond(withSuccess(
+                        "{\"status\":\"success\",\"data\":{"
+                                + "\"equity\":{\"net\":100000.5,\"available\":{\"cash\":100000.5},"
+                                + "\"utilised\":{\"debits\":0}},"
+                                + "\"commodity\":{\"net\":5000,\"available\":{\"cash\":5000},"
+                                + "\"utilised\":{\"debits\":250.5}}}}",
+                        MediaType.APPLICATION_JSON));
+
+        List<BrokerFunds> funds = zerodhaBrokerPort.fetchFunds("abc-token");
+
+        assertThat(funds).hasSize(2);
+        BrokerFunds equity = funds.stream().filter(f -> f.segment().equals("equity")).findFirst().orElseThrow();
+        assertThat(equity.net().amount()).isEqualByComparingTo(new BigDecimal("100000.5"));
+        assertThat(equity.net().currency()).isEqualTo("INR");
+        assertThat(equity.availableCash().amount()).isEqualByComparingTo(new BigDecimal("100000.5"));
+        assertThat(equity.utilisedDebits().amount()).isEqualByComparingTo(BigDecimal.ZERO);
+
+        BrokerFunds commodity = funds.stream().filter(f -> f.segment().equals("commodity")).findFirst().orElseThrow();
+        assertThat(commodity.net().amount()).isEqualByComparingTo(new BigDecimal("5000"));
+        assertThat(commodity.utilisedDebits().amount()).isEqualByComparingTo(new BigDecimal("250.5"));
     }
 }

@@ -9,12 +9,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
 import com.wealthmanager.adapter.rest.mapper.BrokerAccountDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.BrokerFundsDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapperImpl;
 import com.wealthmanager.application.BrokerAccountService;
+import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.BrokerAccount;
 import com.wealthmanager.domain.BrokerAccountStatus;
+import com.wealthmanager.domain.BrokerFunds;
 import com.wealthmanager.domain.BrokerName;
+import com.wealthmanager.domain.Money;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -25,7 +31,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(BrokerAccountController.class)
-@Import({GlobalExceptionHandler.class, BrokerAccountDtoMapperImpl.class})
+@Import({GlobalExceptionHandler.class, BrokerAccountDtoMapperImpl.class, BrokerFundsDtoMapperImpl.class, MoneyDtoMapperImpl.class})
 class BrokerAccountControllerTest {
 
     private static final Instant NOW = Instant.parse("2026-01-15T09:00:00Z");
@@ -35,6 +41,9 @@ class BrokerAccountControllerTest {
 
     @MockitoBean
     private BrokerAccountService brokerAccountService;
+
+    @MockitoBean
+    private GetBrokerFundsUseCase getBrokerFundsUseCase;
 
     @Test
     void shouldConnectBrokerAccount() throws Exception {
@@ -94,5 +103,39 @@ class BrokerAccountControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data", hasSize(1)))
                 .andExpect(jsonPath("$.data[0].broker").value("ZERODHA"));
+    }
+
+    @Test
+    void shouldGetFunds() throws Exception {
+        Money net = new Money(new BigDecimal("100000.50"), "INR");
+        Money availableCash = new Money(new BigDecimal("100000.50"), "INR");
+        Money utilisedDebits = new Money(BigDecimal.ZERO, "INR");
+        when(getBrokerFundsUseCase.getFunds(10L))
+                .thenReturn(List.of(new BrokerFunds("equity", net, availableCash, utilisedDebits)));
+
+        mockMvc.perform(get("/api/v1/broker-accounts/10/funds"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].segment").value("equity"))
+                .andExpect(jsonPath("$.data[0].net.amount").value(100000.50));
+    }
+
+    @Test
+    void shouldReturnConflictWhenGettingFundsForDisconnectedBrokerAccount() throws Exception {
+        when(getBrokerFundsUseCase.getFunds(10L))
+                .thenThrow(new ConflictException("Broker account is not connected: 10"));
+
+        mockMvc.perform(get("/api/v1/broker-accounts/10/funds"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenGettingFundsForMissingBrokerAccount() throws Exception {
+        when(getBrokerFundsUseCase.getFunds(10L)).thenThrow(new NotFoundException("Broker account not found: 10"));
+
+        mockMvc.perform(get("/api/v1/broker-accounts/10/funds"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }
 }

@@ -2,6 +2,7 @@ package com.wealthmanager.bootstrap.config;
 
 import com.wealthmanager.application.BrokerAccountService;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
+import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.OrderService;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SecurityService;
@@ -144,6 +145,12 @@ public class ApplicationServiceConfiguration {
                 securityRepositoryPort,
                 brokerPort,
                 clock);
+    }
+
+    @Bean
+    public GetBrokerFundsUseCase getBrokerFundsUseCase(
+            BrokerAccountRepositoryPort brokerAccountRepositoryPort, BrokerPort brokerPort) {
+        return new GetBrokerFundsUseCase(brokerAccountRepositoryPort, brokerPort);
     }
 
     @Bean

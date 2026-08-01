@@ -1,5 +1,6 @@
 package com.wealthmanager.ports;
 
+import com.wealthmanager.domain.BrokerFunds;
 import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
@@ -20,4 +21,6 @@ public interface BrokerPort {
     List<BrokerOrder> fetchOrders(String accessToken);
 
     List<BrokerTrade> fetchTrades(String accessToken);
+
+    List<BrokerFunds> fetchFunds(String accessToken);
 }
