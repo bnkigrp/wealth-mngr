@@ -2,6 +2,7 @@ package com.wealthmanager.adapter.postgres;
 
 import com.wealthmanager.adapter.postgres.mapper.SecurityMapper;
 import com.wealthmanager.adapter.postgres.repository.SecurityRepository;
+import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Security;
 import com.wealthmanager.ports.SecurityRepositoryPort;
 import java.util.Optional;
@@ -31,5 +32,10 @@ public class SecurityRepositoryAdapter implements SecurityRepositoryPort {
     @Override
     public Optional<Security> findByIsin(String isin) {
         return repository.findByIsin(isin).map(mapper::toDomain);
+    }
+
+    @Override
+    public Optional<Security> findByExchangeAndSymbol(Exchange exchange, String symbol) {
+        return repository.findByExchangeAndSymbol(exchange, symbol).map(mapper::toDomain);
     }
 }

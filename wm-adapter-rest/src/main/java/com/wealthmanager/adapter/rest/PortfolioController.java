@@ -12,9 +12,11 @@ import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapper;
 import com.wealthmanager.adapter.rest.dto.SyncHoldingsRequest;
+import com.wealthmanager.adapter.rest.dto.SyncPositionsRequest;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
+import com.wealthmanager.application.SyncPositionsUseCase;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.Portfolio;
 import com.wealthmanager.domain.Position;
@@ -37,6 +39,7 @@ public class PortfolioController {
     private final PortfolioService portfolioService;
     private final CalculatePortfolioValueUseCase calculatePortfolioValueUseCase;
     private final SyncHoldingsUseCase syncHoldingsUseCase;
+    private final SyncPositionsUseCase syncPositionsUseCase;
     private final PortfolioDtoMapper portfolioDtoMapper;
     private final HoldingDtoMapper holdingDtoMapper;
     private final PositionDtoMapper positionDtoMapper;
@@ -46,6 +49,7 @@ public class PortfolioController {
             PortfolioService portfolioService,
             CalculatePortfolioValueUseCase calculatePortfolioValueUseCase,
             SyncHoldingsUseCase syncHoldingsUseCase,
+            SyncPositionsUseCase syncPositionsUseCase,
             PortfolioDtoMapper portfolioDtoMapper,
             HoldingDtoMapper holdingDtoMapper,
             PositionDtoMapper positionDtoMapper,
@@ -53,6 +57,7 @@ public class PortfolioController {
         this.portfolioService = portfolioService;
         this.calculatePortfolioValueUseCase = calculatePortfolioValueUseCase;
         this.syncHoldingsUseCase = syncHoldingsUseCase;
+        this.syncPositionsUseCase = syncPositionsUseCase;
         this.portfolioDtoMapper = portfolioDtoMapper;
         this.holdingDtoMapper = holdingDtoMapper;
         this.positionDtoMapper = positionDtoMapper;
@@ -127,5 +132,15 @@ public class PortfolioController {
                 .map(holdingDtoMapper::toDto)
                 .toList();
         return ApiResponse.success(holdings, "Holdings synced successfully.");
+    }
+
+    @PostMapping("/api/v1/portfolios/{portfolioId}/positions/sync")
+    public ApiResponse<List<PositionDto>> syncPositions(
+            @PathVariable Long portfolioId, @Valid @RequestBody SyncPositionsRequest request) {
+        List<PositionDto> positions = syncPositionsUseCase.syncPositions(portfolioId, request.brokerAccountId())
+                .stream()
+                .map(positionDtoMapper::toDto)
+                .toList();
+        return ApiResponse.success(positions, "Positions synced successfully.");
     }
 }

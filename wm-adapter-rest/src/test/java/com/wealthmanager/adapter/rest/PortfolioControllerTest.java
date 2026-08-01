@@ -18,6 +18,7 @@ import com.wealthmanager.adapter.rest.mapper.PositionDtoMapperImpl;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
+import com.wealthmanager.application.SyncPositionsUseCase;
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.Holding;
@@ -59,6 +60,9 @@ class PortfolioControllerTest {
 
     @MockitoBean
     private SyncHoldingsUseCase syncHoldingsUseCase;
+
+    @MockitoBean
+    private SyncPositionsUseCase syncPositionsUseCase;
 
     @Test
     void shouldCreatePortfolio() throws Exception {
@@ -197,6 +201,32 @@ class PortfolioControllerTest {
                 .thenThrow(new ConflictException("Broker account is not connected: 20"));
 
         mockMvc.perform(post("/api/v1/portfolios/10/holdings/sync")
+                        .contentType("application/json")
+                        .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
+    }
+
+    @Test
+    void shouldSyncPositions() throws Exception {
+        Money price = new Money(new BigDecimal("1500.5"), "INR");
+        when(syncPositionsUseCase.syncPositions(10L, 20L))
+                .thenReturn(List.of(new Position(40L, 10L, 30L, PositionType.NET, BigDecimal.TEN, price, price, NOW, NOW)));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/positions/sync")
+                        .contentType("application/json")
+                        .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].id").value(40));
+    }
+
+    @Test
+    void shouldReturnConflictWhenSyncingPositionsForDisconnectedBrokerAccount() throws Exception {
+        when(syncPositionsUseCase.syncPositions(10L, 20L))
+                .thenThrow(new ConflictException("Broker account is not connected: 20"));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/positions/sync")
                         .contentType("application/json")
                         .content("{\"brokerAccountId\":20}"))
                 .andExpect(status().isConflict())

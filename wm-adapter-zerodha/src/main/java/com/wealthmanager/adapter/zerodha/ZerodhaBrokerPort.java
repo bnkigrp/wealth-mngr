@@ -1,15 +1,19 @@
 package com.wealthmanager.adapter.zerodha;
 
 import com.wealthmanager.adapter.zerodha.dto.KiteHoldingsResponse;
+import com.wealthmanager.adapter.zerodha.dto.KitePositionsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteSessionResponse;
 import com.wealthmanager.domain.BrokerHolding;
+import com.wealthmanager.domain.BrokerPosition;
 import com.wealthmanager.domain.BrokerSession;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Money;
+import com.wealthmanager.domain.PositionType;
 import com.wealthmanager.ports.BrokerPort;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -70,6 +74,30 @@ public class ZerodhaBrokerPort implements BrokerPort {
                 .body(KiteHoldingsResponse.class);
 
         return response.data().stream().map(ZerodhaBrokerPort::toBrokerHolding).toList();
+    }
+
+    @Override
+    public List<BrokerPosition> fetchPositions(String accessToken) {
+        KitePositionsResponse response = restClient
+                .get()
+                .uri("/portfolio/positions")
+                .header("X-Kite-Version", KITE_VERSION)
+                .header("Authorization", "token " + properties.apiKey() + ":" + accessToken)
+                .retrieve()
+                .body(KitePositionsResponse.class);
+
+        List<BrokerPosition> positions = new ArrayList<>();
+        response.data().net().forEach(position -> positions.add(toBrokerPosition(position, PositionType.NET)));
+        response.data().day().forEach(position -> positions.add(toBrokerPosition(position, PositionType.DAY)));
+        return positions;
+    }
+
+    private static BrokerPosition toBrokerPosition(KitePositionsResponse.Position position, PositionType positionType) {
+        Money averagePrice = new Money(position.averagePrice(), "INR");
+        Money lastPrice = new Money(position.lastPrice(), "INR");
+        return new BrokerPosition(
+                position.tradingsymbol(), Exchange.valueOf(position.exchange()), positionType, position.quantity(),
+                averagePrice, lastPrice);
     }
 
     private static BrokerHolding toBrokerHolding(KiteHoldingsResponse.Holding holding) {

@@ -38,12 +38,27 @@ class SecurityRepositoryAdapterTest extends AbstractPostgresAdapterTest {
     }
 
     @Test
+    void shouldFindByExchangeAndSymbol() {
+        String symbol = uniqueSymbol();
+        Security saved = adapter.save(new Security(null, uniqueIsin(), symbol, Exchange.NSE, "Wipro", NOW, NOW));
+
+        Optional<Security> found = adapter.findByExchangeAndSymbol(Exchange.NSE, symbol);
+
+        assertThat(found).contains(saved);
+    }
+
+    @Test
     void shouldReturnEmptyWhenNotFound() {
         assertThat(adapter.findById(-1L)).isEmpty();
         assertThat(adapter.findByIsin(uniqueIsin())).isEmpty();
+        assertThat(adapter.findByExchangeAndSymbol(Exchange.NSE, uniqueSymbol())).isEmpty();
     }
 
     private static String uniqueIsin() {
         return "IN" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
+    }
+
+    private static String uniqueSymbol() {
+        return "SYM" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
     }
 }
