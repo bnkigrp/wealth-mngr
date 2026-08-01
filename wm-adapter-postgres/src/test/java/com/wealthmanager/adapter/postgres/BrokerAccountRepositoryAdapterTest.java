@@ -26,7 +26,7 @@ class BrokerAccountRepositoryAdapterTest extends AbstractPostgresAdapterTest {
     void shouldSaveAndFindById() {
         Long userId = createUser();
         BrokerAccount brokerAccount = new BrokerAccount(
-                null, userId, BrokerName.ZERODHA, uniqueClientId(), BrokerAccountStatus.ACTIVE, NOW, NOW, NOW);
+                null, userId, BrokerName.ZERODHA, uniqueClientId(), BrokerAccountStatus.ACTIVE, null, NOW, NOW, NOW);
 
         BrokerAccount saved = adapter.save(brokerAccount);
 
@@ -38,7 +38,7 @@ class BrokerAccountRepositoryAdapterTest extends AbstractPostgresAdapterTest {
     void shouldFindByUserId() {
         Long userId = createUser();
         BrokerAccount saved = adapter.save(new BrokerAccount(
-                null, userId, BrokerName.ZERODHA, uniqueClientId(), BrokerAccountStatus.ACTIVE, NOW, NOW, NOW));
+                null, userId, BrokerName.ZERODHA, uniqueClientId(), BrokerAccountStatus.ACTIVE, null, NOW, NOW, NOW));
 
         List<BrokerAccount> found = adapter.findByUserId(userId);
 
@@ -50,7 +50,7 @@ class BrokerAccountRepositoryAdapterTest extends AbstractPostgresAdapterTest {
         Long userId = createUser();
         String clientId = uniqueClientId();
         BrokerAccount saved = adapter.save(new BrokerAccount(
-                null, userId, BrokerName.ZERODHA, clientId, BrokerAccountStatus.ACTIVE, NOW, NOW, NOW));
+                null, userId, BrokerName.ZERODHA, clientId, BrokerAccountStatus.ACTIVE, null, NOW, NOW, NOW));
 
         assertThat(adapter.findByBrokerAndClientId(BrokerName.ZERODHA, clientId)).contains(saved);
     }

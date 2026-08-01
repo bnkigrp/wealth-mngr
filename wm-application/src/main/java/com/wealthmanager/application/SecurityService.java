@@ -32,4 +32,11 @@ public class SecurityService {
                 .findByIsin(isin)
                 .orElseThrow(() -> new NotFoundException("Security not found: " + isin));
     }
+
+    public Security getOrCreateSecurity(String isin, String symbol, Exchange exchange, String name) {
+        return securityRepositoryPort.findByIsin(isin).orElseGet(() -> {
+            Instant now = clock.instant();
+            return securityRepositoryPort.save(new Security(null, isin, symbol, exchange, name, now, now));
+        });
+    }
 }

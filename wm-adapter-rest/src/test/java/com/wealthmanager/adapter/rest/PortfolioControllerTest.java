@@ -17,6 +17,8 @@ import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapperImpl;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.PortfolioService;
+import com.wealthmanager.application.SyncHoldingsUseCase;
+import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.Money;
@@ -54,6 +56,9 @@ class PortfolioControllerTest {
 
     @MockitoBean
     private CalculatePortfolioValueUseCase calculatePortfolioValueUseCase;
+
+    @MockitoBean
+    private SyncHoldingsUseCase syncHoldingsUseCase;
 
     @Test
     void shouldCreatePortfolio() throws Exception {
@@ -170,5 +175,31 @@ class PortfolioControllerTest {
         mockMvc.perform(get("/api/v1/portfolios/10/value"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldSyncHoldings() throws Exception {
+        Money price = new Money(new BigDecimal("1500.5"), "INR");
+        when(syncHoldingsUseCase.syncHoldings(10L, 20L))
+                .thenReturn(List.of(new Holding(30L, 10L, 20L, BigDecimal.TEN, price, price, NOW, NOW)));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/holdings/sync")
+                        .contentType("application/json")
+                        .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].id").value(30));
+    }
+
+    @Test
+    void shouldReturnConflictWhenSyncingHoldingsForDisconnectedBrokerAccount() throws Exception {
+        when(syncHoldingsUseCase.syncHoldings(10L, 20L))
+                .thenThrow(new ConflictException("Broker account is not connected: 20"));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/holdings/sync")
+                        .contentType("application/json")
+                        .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
     }
 }

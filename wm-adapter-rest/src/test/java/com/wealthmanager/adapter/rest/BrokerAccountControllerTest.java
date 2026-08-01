@@ -39,7 +39,7 @@ class BrokerAccountControllerTest {
     @Test
     void shouldConnectBrokerAccount() throws Exception {
         when(brokerAccountService.connectBrokerAccount(1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE))
-                .thenReturn(new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, NOW, NOW, NOW));
+                .thenReturn(new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, null, NOW, NOW, NOW));
 
         mockMvc.perform(post("/api/v1/broker-accounts")
                         .contentType("application/json")
@@ -88,7 +88,7 @@ class BrokerAccountControllerTest {
     @Test
     void shouldListBrokerAccounts() throws Exception {
         when(brokerAccountService.listBrokerAccounts(1L))
-                .thenReturn(List.of(new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, NOW, NOW, NOW)));
+                .thenReturn(List.of(new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, null, NOW, NOW, NOW)));
 
         mockMvc.perform(get("/api/v1/broker-accounts").param("userId", "1"))
                 .andExpect(status().isOk())

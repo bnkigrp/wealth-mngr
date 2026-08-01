@@ -5,11 +5,13 @@ import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.BrokerAccount;
 import com.wealthmanager.domain.BrokerAccountStatus;
 import com.wealthmanager.domain.BrokerName;
+import com.wealthmanager.domain.BrokerSession;
 import com.wealthmanager.ports.BrokerAccountRepositoryPort;
 import com.wealthmanager.ports.UserRepositoryPort;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 public class BrokerAccountService {
 
@@ -35,10 +37,40 @@ public class BrokerAccountService {
 
         Instant now = clock.instant();
         return brokerAccountRepositoryPort.save(
-                new BrokerAccount(null, userId, broker, clientId, status, now, now, now));
+                new BrokerAccount(null, userId, broker, clientId, status, null, now, now, now));
     }
 
     public List<BrokerAccount> listBrokerAccounts(Long userId) {
         return brokerAccountRepositoryPort.findByUserId(userId);
+    }
+
+    public BrokerAccount recordBrokerSession(Long userId, BrokerName broker, BrokerSession session) {
+        userRepositoryPort.findById(userId).orElseThrow(() -> new NotFoundException("User not found: " + userId));
+
+        Instant now = clock.instant();
+        Optional<BrokerAccount> existing =
+                brokerAccountRepositoryPort.findByBrokerAndClientId(broker, session.brokerClientId());
+        BrokerAccount toSave = existing
+                .map(current -> new BrokerAccount(
+                        current.id(),
+                        current.userId(),
+                        current.broker(),
+                        current.clientId(),
+                        BrokerAccountStatus.ACTIVE,
+                        session.accessToken(),
+                        now,
+                        current.createdAt(),
+                        now))
+                .orElseGet(() -> new BrokerAccount(
+                        null,
+                        userId,
+                        broker,
+                        session.brokerClientId(),
+                        BrokerAccountStatus.ACTIVE,
+                        session.accessToken(),
+                        now,
+                        now,
+                        now));
+        return brokerAccountRepositoryPort.save(toSave);
     }
 }

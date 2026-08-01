@@ -8,6 +8,7 @@ public record BrokerAccount(
         BrokerName broker,
         String clientId,
         BrokerAccountStatus status,
+        String accessToken,
         Instant connectedAt,
         Instant createdAt,
         Instant updatedAt) {

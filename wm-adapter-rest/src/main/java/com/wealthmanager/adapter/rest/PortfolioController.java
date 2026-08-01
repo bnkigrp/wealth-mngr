@@ -11,8 +11,10 @@ import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapper;
+import com.wealthmanager.adapter.rest.dto.SyncHoldingsRequest;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.PortfolioService;
+import com.wealthmanager.application.SyncHoldingsUseCase;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.Portfolio;
 import com.wealthmanager.domain.Position;
@@ -34,6 +36,7 @@ public class PortfolioController {
 
     private final PortfolioService portfolioService;
     private final CalculatePortfolioValueUseCase calculatePortfolioValueUseCase;
+    private final SyncHoldingsUseCase syncHoldingsUseCase;
     private final PortfolioDtoMapper portfolioDtoMapper;
     private final HoldingDtoMapper holdingDtoMapper;
     private final PositionDtoMapper positionDtoMapper;
@@ -42,12 +45,14 @@ public class PortfolioController {
     public PortfolioController(
             PortfolioService portfolioService,
             CalculatePortfolioValueUseCase calculatePortfolioValueUseCase,
+            SyncHoldingsUseCase syncHoldingsUseCase,
             PortfolioDtoMapper portfolioDtoMapper,
             HoldingDtoMapper holdingDtoMapper,
             PositionDtoMapper positionDtoMapper,
             MoneyDtoMapper moneyDtoMapper) {
         this.portfolioService = portfolioService;
         this.calculatePortfolioValueUseCase = calculatePortfolioValueUseCase;
+        this.syncHoldingsUseCase = syncHoldingsUseCase;
         this.portfolioDtoMapper = portfolioDtoMapper;
         this.holdingDtoMapper = holdingDtoMapper;
         this.positionDtoMapper = positionDtoMapper;
@@ -113,5 +118,14 @@ public class PortfolioController {
     public ApiResponse<Map<String, BigDecimal>> calculateValue(@PathVariable Long portfolioId) {
         Map<String, BigDecimal> value = calculatePortfolioValueUseCase.calculatePortfolioValue(portfolioId);
         return ApiResponse.success(value, "Portfolio value calculated successfully.");
+    }
+
+    @PostMapping("/api/v1/portfolios/{portfolioId}/holdings/sync")
+    public ApiResponse<List<HoldingDto>> syncHoldings(
+            @PathVariable Long portfolioId, @Valid @RequestBody SyncHoldingsRequest request) {
+        List<HoldingDto> holdings = syncHoldingsUseCase.syncHoldings(portfolioId, request.brokerAccountId()).stream()
+                .map(holdingDtoMapper::toDto)
+                .toList();
+        return ApiResponse.success(holdings, "Holdings synced successfully.");
     }
 }

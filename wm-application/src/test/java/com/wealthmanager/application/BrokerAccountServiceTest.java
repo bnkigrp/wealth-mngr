@@ -51,7 +51,7 @@ class BrokerAccountServiceTest {
         when(brokerAccountRepositoryPort.findByBrokerAndClientId(BrokerName.ZERODHA, "client-1"))
                 .thenReturn(Optional.empty());
         BrokerAccount expected =
-                new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, NOW, NOW, NOW);
+                new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, null, NOW, NOW, NOW);
         when(brokerAccountRepositoryPort.save(any())).thenReturn(expected);
 
         BrokerAccount result =
@@ -75,7 +75,7 @@ class BrokerAccountServiceTest {
         when(userRepositoryPort.findById(1L)).thenReturn(Optional.of(new User(1L, "a@example.com", "Alice", NOW, NOW)));
         when(brokerAccountRepositoryPort.findByBrokerAndClientId(BrokerName.ZERODHA, "client-1"))
                 .thenReturn(Optional.of(
-                        new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, NOW, NOW, NOW)));
+                        new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, null, NOW, NOW, NOW)));
 
         assertThatThrownBy(() -> service.connectBrokerAccount(1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE))
                 .isInstanceOf(ConflictException.class);
@@ -86,7 +86,7 @@ class BrokerAccountServiceTest {
     @Test
     void shouldListBrokerAccountsForUser() {
         List<BrokerAccount> accounts =
-                List.of(new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, NOW, NOW, NOW));
+                List.of(new BrokerAccount(10L, 1L, BrokerName.ZERODHA, "client-1", BrokerAccountStatus.ACTIVE, null, NOW, NOW, NOW));
         when(brokerAccountRepositoryPort.findByUserId(1L)).thenReturn(accounts);
 
         assertThat(service.listBrokerAccounts(1L)).isEqualTo(accounts);

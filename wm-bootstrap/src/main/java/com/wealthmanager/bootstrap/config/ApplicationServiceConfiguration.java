@@ -5,9 +5,12 @@ import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.OrderService;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SecurityService;
+import com.wealthmanager.application.SyncHoldingsUseCase;
 import com.wealthmanager.application.TradeService;
 import com.wealthmanager.application.UserService;
+import com.wealthmanager.application.ZerodhaLoginUseCase;
 import com.wealthmanager.ports.BrokerAccountRepositoryPort;
+import com.wealthmanager.ports.BrokerPort;
 import com.wealthmanager.ports.HoldingRepositoryPort;
 import com.wealthmanager.ports.OrderRepositoryPort;
 import com.wealthmanager.ports.PortfolioRepositoryPort;
@@ -82,5 +85,27 @@ public class ApplicationServiceConfiguration {
     public CalculatePortfolioValueUseCase calculatePortfolioValueUseCase(
             PortfolioRepositoryPort portfolioRepositoryPort, HoldingRepositoryPort holdingRepositoryPort) {
         return new CalculatePortfolioValueUseCase(portfolioRepositoryPort, holdingRepositoryPort);
+    }
+
+    @Bean
+    public ZerodhaLoginUseCase zerodhaLoginUseCase(BrokerPort brokerPort, BrokerAccountService brokerAccountService) {
+        return new ZerodhaLoginUseCase(brokerPort, brokerAccountService);
+    }
+
+    @Bean
+    public SyncHoldingsUseCase syncHoldingsUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            BrokerAccountRepositoryPort brokerAccountRepositoryPort,
+            HoldingRepositoryPort holdingRepositoryPort,
+            SecurityService securityService,
+            BrokerPort brokerPort,
+            Clock clock) {
+        return new SyncHoldingsUseCase(
+                portfolioRepositoryPort,
+                brokerAccountRepositoryPort,
+                holdingRepositoryPort,
+                securityService,
+                brokerPort,
+                clock);
     }
 }

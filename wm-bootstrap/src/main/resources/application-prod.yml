@@ -10,6 +10,10 @@ spring:
   flyway:
     enabled: true
 
+zerodha:
+  api-key: ${ZERODHA_API_KEY}
+  api-secret: ${ZERODHA_API_SECRET}
+
 management:
   endpoints:
     web:

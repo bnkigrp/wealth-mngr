@@ -34,6 +34,9 @@ public class BrokerAccountEntity {
     @Column(name = "status", nullable = false)
     private BrokerAccountStatus status;
 
+    @Column(name = "access_token")
+    private String accessToken;
+
     @Column(name = "connected_at", nullable = false)
     private Instant connectedAt;
 
@@ -52,6 +55,7 @@ public class BrokerAccountEntity {
             BrokerName broker,
             String clientId,
             BrokerAccountStatus status,
+            String accessToken,
             Instant connectedAt,
             Instant createdAt,
             Instant updatedAt) {
@@ -60,6 +64,7 @@ public class BrokerAccountEntity {
         this.broker = broker;
         this.clientId = clientId;
         this.status = status;
+        this.accessToken = accessToken;
         this.connectedAt = connectedAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -83,6 +88,10 @@ public class BrokerAccountEntity {
 
     public BrokerAccountStatus getStatus() {
         return status;
+    }
+
+    public String getAccessToken() {
+        return accessToken;
     }
 
     public Instant getConnectedAt() {

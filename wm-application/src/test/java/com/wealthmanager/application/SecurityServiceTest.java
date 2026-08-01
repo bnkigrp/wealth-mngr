@@ -74,4 +74,27 @@ class SecurityServiceTest {
 
         assertThatThrownBy(() -> service.getSecurityByIsin("MISSING")).isInstanceOf(NotFoundException.class);
     }
+
+    @Test
+    void shouldReturnExistingSecurityWhenGetOrCreateFindsOne() {
+        Security security = new Security(1L, "US0000000001", "TCS", Exchange.NSE, "Tata", NOW, NOW);
+        when(securityRepositoryPort.findByIsin("US0000000001")).thenReturn(Optional.of(security));
+
+        Security result = service.getOrCreateSecurity("US0000000001", "TCS", Exchange.NSE, "Tata");
+
+        assertThat(result).isEqualTo(security);
+        verify(securityRepositoryPort, never()).save(ArgumentMatchers.any());
+    }
+
+    @Test
+    void shouldCreateSecurityWhenGetOrCreateFindsNone() {
+        when(securityRepositoryPort.findByIsin("US0000000001")).thenReturn(Optional.empty());
+        Security expected = new Security(1L, "US0000000001", "TCS", Exchange.NSE, "Tata", NOW, NOW);
+        when(securityRepositoryPort.save(new Security(null, "US0000000001", "TCS", Exchange.NSE, "Tata", NOW, NOW)))
+                .thenReturn(expected);
+
+        Security result = service.getOrCreateSecurity("US0000000001", "TCS", Exchange.NSE, "Tata");
+
+        assertThat(result).isEqualTo(expected);
+    }
 }

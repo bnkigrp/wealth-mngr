@@ -54,7 +54,14 @@
       "Bash(./mvnw -pl wm-bootstrap -am test > /tmp/finalfull.log 2>&1; grep -n \"Tests run:\\\\|BUILD\" /tmp/finalfull.log)",
       "Bash(echo \"EXIT:$?\")",
       "Bash(sed -n '1198,1350p' /tmp/userissue.log)",
-      "Bash(./mvnw clean *)"
+      "Bash(./mvnw clean *)",
+      "Bash(./mvnw -q -pl wm-domain,wm-adapter-postgres,wm-application,wm-adapter-rest -am test-compile)",
+      "Bash(./mvnw -pl wm-adapter-postgres,wm-application,wm-adapter-rest -am test)",
+      "Bash(sed -n '1073,1120p' /tmp/brokerfix.log)",
+      "Bash(./mvnw -pl wm-adapter-postgres,wm-application,wm-adapter-rest -am clean test)",
+      "Bash(./mvnw -q -pl wm-adapter-zerodha -am test-compile)",
+      "Bash(./mvnw -q -pl wm-adapter-zerodha -am test)",
+      "Bash(./mvnw -q -pl wm-application -am test-compile)"
     ],
     "additionalDirectories": [
       "\\tmp"
