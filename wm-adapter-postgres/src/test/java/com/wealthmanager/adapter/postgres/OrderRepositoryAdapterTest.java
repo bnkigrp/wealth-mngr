@@ -90,9 +90,36 @@ class OrderRepositoryAdapterTest extends AbstractPostgresAdapterTest {
     }
 
     @Test
+    void shouldFindByBrokerOrderId() {
+        Long portfolioId = createPortfolio();
+        Long securityId = createSecurity();
+        String brokerOrderId = uniqueBrokerOrderId();
+        Order saved = adapter.save(new Order(
+                null,
+                portfolioId,
+                securityId,
+                brokerOrderId,
+                TransactionType.BUY,
+                OrderType.LIMIT,
+                new BigDecimal("10"),
+                new Money(new BigDecimal("99.5"), "USD"),
+                OrderStatus.OPEN,
+                NOW,
+                NOW,
+                NOW));
+
+        assertThat(adapter.findByBrokerOrderId(brokerOrderId))
+                .get()
+                .usingRecursiveComparison()
+                .withComparatorForType(BigDecimal::compareTo, BigDecimal.class)
+                .isEqualTo(saved);
+    }
+
+    @Test
     void shouldReturnEmptyWhenNotFound() {
         assertThat(adapter.findById(-1L)).isEmpty();
         assertThat(adapter.findByPortfolioId(-1L)).isEmpty();
+        assertThat(adapter.findByBrokerOrderId(uniqueBrokerOrderId())).isEmpty();
     }
 
     private Long createPortfolio() {

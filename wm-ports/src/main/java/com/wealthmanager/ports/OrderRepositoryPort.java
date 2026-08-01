@@ -11,4 +11,6 @@ public interface OrderRepositoryPort {
     Optional<Order> findById(Long id);
 
     List<Order> findByPortfolioId(Long portfolioId);
+
+    Optional<Order> findByBrokerOrderId(String brokerOrderId);
 }

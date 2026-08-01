@@ -13,6 +13,8 @@ import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.OrderDtoMapperImpl;
 import com.wealthmanager.application.OrderService;
+import com.wealthmanager.application.SyncOrdersUseCase;
+import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.Money;
 import com.wealthmanager.domain.Order;
@@ -40,6 +42,9 @@ class OrderControllerTest {
 
     @MockitoBean
     private OrderService orderService;
+
+    @MockitoBean
+    private SyncOrdersUseCase syncOrdersUseCase;
 
     @Test
     void shouldAddOrder() throws Exception {
@@ -93,5 +98,33 @@ class OrderControllerTest {
         mockMvc.perform(get("/api/v1/portfolios/10/orders"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldSyncOrders() throws Exception {
+        Money price = new Money(new BigDecimal("99.5"), "USD");
+        when(syncOrdersUseCase.syncOrders(10L, 20L))
+                .thenReturn(List.of(new Order(
+                        30L, 10L, 20L, "order-1", TransactionType.BUY, OrderType.LIMIT, BigDecimal.TEN, price,
+                        OrderStatus.COMPLETE, NOW, NOW, NOW)));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/orders/sync")
+                        .contentType("application/json")
+                        .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].status").value("COMPLETE"));
+    }
+
+    @Test
+    void shouldReturnConflictWhenSyncingOrdersForDisconnectedBrokerAccount() throws Exception {
+        when(syncOrdersUseCase.syncOrders(10L, 20L))
+                .thenThrow(new ConflictException("Broker account is not connected: 20"));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/orders/sync")
+                        .contentType("application/json")
+                        .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
     }
 }

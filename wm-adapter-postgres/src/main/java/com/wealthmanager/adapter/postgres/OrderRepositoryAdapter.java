@@ -33,4 +33,9 @@ public class OrderRepositoryAdapter implements OrderRepositoryPort {
     public List<Order> findByPortfolioId(Long portfolioId) {
         return repository.findByPortfolioId(portfolioId).stream().map(mapper::toDomain).toList();
     }
+
+    @Override
+    public Optional<Order> findByBrokerOrderId(String brokerOrderId) {
+        return repository.findByBrokerOrderId(brokerOrderId).map(mapper::toDomain);
+    }
 }

@@ -1,18 +1,28 @@
 package com.wealthmanager.adapter.zerodha;
 
 import com.wealthmanager.adapter.zerodha.dto.KiteHoldingsResponse;
+import com.wealthmanager.adapter.zerodha.dto.KiteOrdersResponse;
 import com.wealthmanager.adapter.zerodha.dto.KitePositionsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteSessionResponse;
 import com.wealthmanager.domain.BrokerHolding;
+import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
 import com.wealthmanager.domain.BrokerSession;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Money;
+import com.wealthmanager.domain.OrderStatus;
+import com.wealthmanager.domain.OrderType;
 import com.wealthmanager.domain.PositionType;
+import com.wealthmanager.domain.TransactionType;
 import com.wealthmanager.ports.BrokerPort;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
@@ -28,6 +38,9 @@ import org.springframework.web.client.RestClient;
 public class ZerodhaBrokerPort implements BrokerPort {
 
     private static final String KITE_VERSION = "3";
+    private static final DateTimeFormatter KITE_TIMESTAMP_FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final ZoneId KITE_ZONE = ZoneId.of("Asia/Kolkata");
 
     private final RestClient restClient;
     private final ZerodhaProperties properties;
@@ -90,6 +103,57 @@ public class ZerodhaBrokerPort implements BrokerPort {
         response.data().net().forEach(position -> positions.add(toBrokerPosition(position, PositionType.NET)));
         response.data().day().forEach(position -> positions.add(toBrokerPosition(position, PositionType.DAY)));
         return positions;
+    }
+
+    @Override
+    public List<BrokerOrder> fetchOrders(String accessToken) {
+        KiteOrdersResponse response = restClient
+                .get()
+                .uri("/orders")
+                .header("X-Kite-Version", KITE_VERSION)
+                .header("Authorization", "token " + properties.apiKey() + ":" + accessToken)
+                .retrieve()
+                .body(KiteOrdersResponse.class);
+
+        return response.data().stream().map(ZerodhaBrokerPort::toBrokerOrder).toList();
+    }
+
+    private static BrokerOrder toBrokerOrder(KiteOrdersResponse.Order order) {
+        Money price = order.price() != null && order.price().compareTo(BigDecimal.ZERO) > 0
+                ? new Money(order.price(), "INR")
+                : null;
+        Instant placedAt = LocalDateTime.parse(order.orderTimestamp(), KITE_TIMESTAMP_FORMAT)
+                .atZone(KITE_ZONE)
+                .toInstant();
+        return new BrokerOrder(
+                order.orderId(),
+                order.tradingsymbol(),
+                Exchange.valueOf(order.exchange()),
+                TransactionType.valueOf(order.transactionType()),
+                mapOrderType(order.orderType()),
+                order.quantity(),
+                price,
+                mapOrderStatus(order.status()),
+                placedAt);
+    }
+
+    private static OrderType mapOrderType(String kiteOrderType) {
+        return switch (kiteOrderType) {
+            case "MARKET" -> OrderType.MARKET;
+            case "LIMIT" -> OrderType.LIMIT;
+            case "SL" -> OrderType.SL;
+            case "SL-M" -> OrderType.SL_M;
+            default -> throw new IllegalArgumentException("Unknown Kite order type: " + kiteOrderType);
+        };
+    }
+
+    private static OrderStatus mapOrderStatus(String kiteStatus) {
+        return switch (kiteStatus) {
+            case "COMPLETE" -> OrderStatus.COMPLETE;
+            case "REJECTED" -> OrderStatus.REJECTED;
+            case "CANCELLED", "CANCELLED AMO" -> OrderStatus.CANCELLED;
+            default -> OrderStatus.OPEN;
+        };
     }
 
     private static BrokerPosition toBrokerPosition(KitePositionsResponse.Position position, PositionType positionType) {

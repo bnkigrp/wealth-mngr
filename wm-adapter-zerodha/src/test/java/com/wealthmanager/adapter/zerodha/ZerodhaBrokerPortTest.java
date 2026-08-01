@@ -7,11 +7,16 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import com.wealthmanager.domain.BrokerHolding;
+import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
 import com.wealthmanager.domain.BrokerSession;
 import com.wealthmanager.domain.Exchange;
+import com.wealthmanager.domain.OrderStatus;
+import com.wealthmanager.domain.OrderType;
 import com.wealthmanager.domain.PositionType;
+import com.wealthmanager.domain.TransactionType;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -105,5 +110,40 @@ class ZerodhaBrokerPortTest {
         assertThat(day.tradingSymbol()).isEqualTo("TCS");
         assertThat(day.averagePrice().amount()).isEqualByComparingTo(new BigDecimal("3400"));
         assertThat(day.averagePrice().currency()).isEqualTo("INR");
+    }
+
+    @Test
+    void shouldFetchOrders() {
+        mockServer
+                .expect(requestTo("https://api.kite.trade/orders"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("Authorization", "token test-api-key:abc-token"))
+                .andRespond(withSuccess(
+                        "{\"status\":\"success\",\"data\":["
+                                + "{\"order_id\":\"230101000000001\",\"tradingsymbol\":\"INFY\",\"exchange\":\"NSE\","
+                                + "\"transaction_type\":\"BUY\",\"order_type\":\"SL-M\",\"quantity\":10,"
+                                + "\"price\":0,\"status\":\"COMPLETE\",\"order_timestamp\":\"2026-01-15 09:30:00\"},"
+                                + "{\"order_id\":\"230101000000002\",\"tradingsymbol\":\"TCS\",\"exchange\":\"NSE\","
+                                + "\"transaction_type\":\"SELL\",\"order_type\":\"LIMIT\",\"quantity\":5,"
+                                + "\"price\":3400.5,\"status\":\"TRIGGER PENDING\","
+                                + "\"order_timestamp\":\"2026-01-15 10:00:00\"}"
+                                + "]}",
+                        MediaType.APPLICATION_JSON));
+
+        List<BrokerOrder> orders = zerodhaBrokerPort.fetchOrders("abc-token");
+
+        assertThat(orders).hasSize(2);
+        BrokerOrder first = orders.get(0);
+        assertThat(first.brokerOrderId()).isEqualTo("230101000000001");
+        assertThat(first.orderType()).isEqualTo(OrderType.SL_M);
+        assertThat(first.transactionType()).isEqualTo(TransactionType.BUY);
+        assertThat(first.status()).isEqualTo(OrderStatus.COMPLETE);
+        assertThat(first.price()).isNull();
+        assertThat(first.placedAt()).isEqualTo(Instant.parse("2026-01-15T04:00:00Z"));
+
+        BrokerOrder second = orders.get(1);
+        assertThat(second.status()).isEqualTo(OrderStatus.OPEN);
+        assertThat(second.price().amount()).isEqualByComparingTo(new BigDecimal("3400.5"));
+        assertThat(second.price().currency()).isEqualTo("INR");
     }
 }
