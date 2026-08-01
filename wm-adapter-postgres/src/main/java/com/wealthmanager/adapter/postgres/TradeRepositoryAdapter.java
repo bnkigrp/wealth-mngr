@@ -33,4 +33,9 @@ public class TradeRepositoryAdapter implements TradeRepositoryPort {
     public List<Trade> findByPortfolioId(Long portfolioId) {
         return repository.findByPortfolioId(portfolioId).stream().map(mapper::toDomain).toList();
     }
+
+    @Override
+    public Optional<Trade> findByBrokerTradeId(String brokerTradeId) {
+        return repository.findByBrokerTradeId(brokerTradeId).map(mapper::toDomain);
+    }
 }

@@ -86,9 +86,35 @@ class TradeRepositoryAdapterTest extends AbstractPostgresAdapterTest {
     }
 
     @Test
+    void shouldFindByBrokerTradeId() {
+        Long portfolioId = createPortfolio();
+        Long securityId = createSecurity();
+        String brokerTradeId = uniqueBrokerTradeId();
+        Trade saved = adapter.save(new Trade(
+                null,
+                null,
+                portfolioId,
+                securityId,
+                brokerTradeId,
+                TransactionType.BUY,
+                new BigDecimal("10"),
+                new Money(new BigDecimal("99.5"), "USD"),
+                NOW,
+                NOW,
+                NOW));
+
+        assertThat(adapter.findByBrokerTradeId(brokerTradeId))
+                .get()
+                .usingRecursiveComparison()
+                .withComparatorForType(BigDecimal::compareTo, BigDecimal.class)
+                .isEqualTo(saved);
+    }
+
+    @Test
     void shouldReturnEmptyWhenNotFound() {
         assertThat(adapter.findById(-1L)).isEmpty();
         assertThat(adapter.findByPortfolioId(-1L)).isEmpty();
+        assertThat(adapter.findByBrokerTradeId(uniqueBrokerTradeId())).isEmpty();
     }
 
     private Long createPortfolio() {

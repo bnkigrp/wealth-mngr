@@ -4,6 +4,7 @@ import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
 import com.wealthmanager.domain.BrokerSession;
+import com.wealthmanager.domain.BrokerTrade;
 import java.util.List;
 
 public interface BrokerPort {
@@ -17,4 +18,6 @@ public interface BrokerPort {
     List<BrokerPosition> fetchPositions(String accessToken);
 
     List<BrokerOrder> fetchOrders(String accessToken);
+
+    List<BrokerTrade> fetchTrades(String accessToken);
 }

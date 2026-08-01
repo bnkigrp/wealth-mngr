@@ -2,9 +2,11 @@ package com.wealthmanager.adapter.rest;
 
 import com.wealthmanager.adapter.rest.dto.AddTradeRequest;
 import com.wealthmanager.adapter.rest.dto.ApiResponse;
+import com.wealthmanager.adapter.rest.dto.SyncTradesRequest;
 import com.wealthmanager.adapter.rest.dto.TradeDto;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.TradeDtoMapper;
+import com.wealthmanager.application.SyncTradesUseCase;
 import com.wealthmanager.application.TradeService;
 import com.wealthmanager.domain.Trade;
 import jakarta.validation.Valid;
@@ -21,11 +23,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class TradeController {
 
     private final TradeService tradeService;
+    private final SyncTradesUseCase syncTradesUseCase;
     private final TradeDtoMapper tradeDtoMapper;
     private final MoneyDtoMapper moneyDtoMapper;
 
-    public TradeController(TradeService tradeService, TradeDtoMapper tradeDtoMapper, MoneyDtoMapper moneyDtoMapper) {
+    public TradeController(
+            TradeService tradeService,
+            SyncTradesUseCase syncTradesUseCase,
+            TradeDtoMapper tradeDtoMapper,
+            MoneyDtoMapper moneyDtoMapper) {
         this.tradeService = tradeService;
+        this.syncTradesUseCase = syncTradesUseCase;
         this.tradeDtoMapper = tradeDtoMapper;
         this.moneyDtoMapper = moneyDtoMapper;
     }
@@ -50,5 +58,14 @@ public class TradeController {
     public ApiResponse<List<TradeDto>> listTrades(@PathVariable Long portfolioId) {
         List<TradeDto> trades = tradeService.listTrades(portfolioId).stream().map(tradeDtoMapper::toDto).toList();
         return ApiResponse.success(trades, "Trades retrieved successfully.");
+    }
+
+    @PostMapping("/api/v1/portfolios/{portfolioId}/trades/sync")
+    public ApiResponse<List<TradeDto>> syncTrades(
+            @PathVariable Long portfolioId, @Valid @RequestBody SyncTradesRequest request) {
+        List<TradeDto> trades = syncTradesUseCase.syncTrades(portfolioId, request.brokerAccountId()).stream()
+                .map(tradeDtoMapper::toDto)
+                .toList();
+        return ApiResponse.success(trades, "Trades synced successfully.");
     }
 }

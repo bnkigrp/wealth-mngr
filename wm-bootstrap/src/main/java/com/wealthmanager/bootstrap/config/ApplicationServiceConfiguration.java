@@ -8,6 +8,7 @@ import com.wealthmanager.application.SecurityService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
 import com.wealthmanager.application.SyncOrdersUseCase;
 import com.wealthmanager.application.SyncPositionsUseCase;
+import com.wealthmanager.application.SyncTradesUseCase;
 import com.wealthmanager.application.TradeService;
 import com.wealthmanager.application.UserService;
 import com.wealthmanager.application.ZerodhaLoginUseCase;
@@ -139,6 +140,25 @@ public class ApplicationServiceConfiguration {
         return new SyncOrdersUseCase(
                 portfolioRepositoryPort,
                 brokerAccountRepositoryPort,
+                orderRepositoryPort,
+                securityRepositoryPort,
+                brokerPort,
+                clock);
+    }
+
+    @Bean
+    public SyncTradesUseCase syncTradesUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            BrokerAccountRepositoryPort brokerAccountRepositoryPort,
+            TradeRepositoryPort tradeRepositoryPort,
+            OrderRepositoryPort orderRepositoryPort,
+            SecurityRepositoryPort securityRepositoryPort,
+            BrokerPort brokerPort,
+            Clock clock) {
+        return new SyncTradesUseCase(
+                portfolioRepositoryPort,
+                brokerAccountRepositoryPort,
+                tradeRepositoryPort,
                 orderRepositoryPort,
                 securityRepositoryPort,
                 brokerPort,

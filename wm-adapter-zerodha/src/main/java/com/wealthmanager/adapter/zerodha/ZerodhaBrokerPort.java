@@ -4,10 +4,12 @@ import com.wealthmanager.adapter.zerodha.dto.KiteHoldingsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteOrdersResponse;
 import com.wealthmanager.adapter.zerodha.dto.KitePositionsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteSessionResponse;
+import com.wealthmanager.adapter.zerodha.dto.KiteTradesResponse;
 import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
 import com.wealthmanager.domain.BrokerSession;
+import com.wealthmanager.domain.BrokerTrade;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Money;
 import com.wealthmanager.domain.OrderStatus;
@@ -145,6 +147,35 @@ public class ZerodhaBrokerPort implements BrokerPort {
             case "SL-M" -> OrderType.SL_M;
             default -> throw new IllegalArgumentException("Unknown Kite order type: " + kiteOrderType);
         };
+    }
+
+    @Override
+    public List<BrokerTrade> fetchTrades(String accessToken) {
+        KiteTradesResponse response = restClient
+                .get()
+                .uri("/trades")
+                .header("X-Kite-Version", KITE_VERSION)
+                .header("Authorization", "token " + properties.apiKey() + ":" + accessToken)
+                .retrieve()
+                .body(KiteTradesResponse.class);
+
+        return response.data().stream().map(ZerodhaBrokerPort::toBrokerTrade).toList();
+    }
+
+    private static BrokerTrade toBrokerTrade(KiteTradesResponse.Trade trade) {
+        Money price = new Money(trade.averagePrice(), "INR");
+        Instant tradedAt = LocalDateTime.parse(trade.fillTimestamp(), KITE_TIMESTAMP_FORMAT)
+                .atZone(KITE_ZONE)
+                .toInstant();
+        return new BrokerTrade(
+                trade.tradeId(),
+                trade.orderId(),
+                trade.tradingsymbol(),
+                Exchange.valueOf(trade.exchange()),
+                TransactionType.valueOf(trade.transactionType()),
+                trade.quantity(),
+                price,
+                tradedAt);
     }
 
     private static OrderStatus mapOrderStatus(String kiteStatus) {

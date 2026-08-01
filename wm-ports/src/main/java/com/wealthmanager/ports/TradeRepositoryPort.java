@@ -11,4 +11,6 @@ public interface TradeRepositoryPort {
     Optional<Trade> findById(Long id);
 
     List<Trade> findByPortfolioId(Long portfolioId);
+
+    Optional<Trade> findByBrokerTradeId(String brokerTradeId);
 }

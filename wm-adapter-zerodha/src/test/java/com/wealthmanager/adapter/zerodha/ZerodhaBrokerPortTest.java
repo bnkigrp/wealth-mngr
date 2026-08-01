@@ -10,6 +10,7 @@ import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
 import com.wealthmanager.domain.BrokerSession;
+import com.wealthmanager.domain.BrokerTrade;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.OrderStatus;
 import com.wealthmanager.domain.OrderType;
@@ -145,5 +146,34 @@ class ZerodhaBrokerPortTest {
         assertThat(second.status()).isEqualTo(OrderStatus.OPEN);
         assertThat(second.price().amount()).isEqualByComparingTo(new BigDecimal("3400.5"));
         assertThat(second.price().currency()).isEqualTo("INR");
+    }
+
+    @Test
+    void shouldFetchTrades() {
+        mockServer
+                .expect(requestTo("https://api.kite.trade/trades"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("Authorization", "token test-api-key:abc-token"))
+                .andRespond(withSuccess(
+                        "{\"status\":\"success\",\"data\":["
+                                + "{\"trade_id\":\"1001\",\"order_id\":\"230101000000001\",\"tradingsymbol\":\"INFY\","
+                                + "\"exchange\":\"NSE\",\"transaction_type\":\"BUY\",\"quantity\":10,"
+                                + "\"average_price\":1500.5,\"fill_timestamp\":\"2026-01-15 09:30:00\"}"
+                                + "]}",
+                        MediaType.APPLICATION_JSON));
+
+        List<BrokerTrade> trades = zerodhaBrokerPort.fetchTrades("abc-token");
+
+        assertThat(trades).hasSize(1);
+        BrokerTrade trade = trades.get(0);
+        assertThat(trade.brokerTradeId()).isEqualTo("1001");
+        assertThat(trade.brokerOrderId()).isEqualTo("230101000000001");
+        assertThat(trade.tradingSymbol()).isEqualTo("INFY");
+        assertThat(trade.exchange()).isEqualTo(Exchange.NSE);
+        assertThat(trade.transactionType()).isEqualTo(TransactionType.BUY);
+        assertThat(trade.quantity()).isEqualByComparingTo(new BigDecimal("10"));
+        assertThat(trade.price().amount()).isEqualByComparingTo(new BigDecimal("1500.5"));
+        assertThat(trade.price().currency()).isEqualTo("INR");
+        assertThat(trade.tradedAt()).isEqualTo(Instant.parse("2026-01-15T04:00:00Z"));
     }
 }
