@@ -14,4 +14,6 @@ public interface BrokerAccountRepositoryPort {
     List<BrokerAccount> findByUserId(Long userId);
 
     Optional<BrokerAccount> findByBrokerAndClientId(BrokerName broker, String clientId);
+
+    List<BrokerAccount> findAllConnected();
 }

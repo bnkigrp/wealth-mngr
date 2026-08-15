@@ -39,4 +39,9 @@ public class BrokerAccountRepositoryAdapter implements BrokerAccountRepositoryPo
     public Optional<BrokerAccount> findByBrokerAndClientId(BrokerName broker, String clientId) {
         return repository.findByBrokerAndClientId(broker, clientId).map(mapper::toDomain);
     }
+
+    @Override
+    public List<BrokerAccount> findAllConnected() {
+        return repository.findByAccessTokenIsNotNull().stream().map(mapper::toDomain).toList();
+    }
 }

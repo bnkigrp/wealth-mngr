@@ -11,4 +11,6 @@ public interface BrokerAccountRepository extends JpaRepository<BrokerAccountEnti
     List<BrokerAccountEntity> findByUserId(Long userId);
 
     Optional<BrokerAccountEntity> findByBrokerAndClientId(BrokerName broker, String clientId);
+
+    List<BrokerAccountEntity> findByAccessTokenIsNotNull();
 }

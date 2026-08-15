@@ -7,6 +7,12 @@ spring:
   profiles:
     active: dev
 
+wealthmanager:
+  sync:
+    enabled: true
+    fixed-delay-ms: 900000
+    initial-delay-ms: 900000
+
 management:
   endpoints:
     web:

@@ -6,6 +6,7 @@ import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.GetBrokerProfileUseCase;
 import com.wealthmanager.application.OrderService;
 import com.wealthmanager.application.PortfolioService;
+import com.wealthmanager.application.ScheduledPortfolioSyncUseCase;
 import com.wealthmanager.application.SecurityService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
 import com.wealthmanager.application.SyncOrdersUseCase;
@@ -188,5 +189,14 @@ public class ApplicationServiceConfiguration {
             SyncTradesUseCase syncTradesUseCase) {
         return new SyncPortfolioUseCase(
                 syncHoldingsUseCase, syncPositionsUseCase, syncOrdersUseCase, syncTradesUseCase);
+    }
+
+    @Bean
+    public ScheduledPortfolioSyncUseCase scheduledPortfolioSyncUseCase(
+            BrokerAccountRepositoryPort brokerAccountRepositoryPort,
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            SyncPortfolioUseCase syncPortfolioUseCase) {
+        return new ScheduledPortfolioSyncUseCase(
+                brokerAccountRepositoryPort, portfolioRepositoryPort, syncPortfolioUseCase);
     }
 }

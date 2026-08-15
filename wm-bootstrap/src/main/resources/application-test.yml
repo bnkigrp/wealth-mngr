@@ -5,6 +5,10 @@ spring:
   flyway:
     enabled: true
 
+wealthmanager:
+  sync:
+    enabled: false
+
 logging:
   level:
     com.wealthmanager: DEBUG

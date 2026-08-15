@@ -62,6 +62,21 @@ class BrokerAccountRepositoryAdapterTest extends AbstractPostgresAdapterTest {
         assertThat(adapter.findByBrokerAndClientId(BrokerName.ZERODHA, "missing-" + UUID.randomUUID())).isEmpty();
     }
 
+    @Test
+    void shouldFindAllConnected() {
+        Long userId = createUser();
+        BrokerAccount notConnected = adapter.save(new BrokerAccount(
+                null, userId, BrokerName.ZERODHA, uniqueClientId(), BrokerAccountStatus.ACTIVE, null, NOW, NOW, NOW));
+        BrokerAccount connected = adapter.save(new BrokerAccount(
+                null, userId, BrokerName.ZERODHA, uniqueClientId(), BrokerAccountStatus.ACTIVE, "access-token", NOW,
+                NOW, NOW));
+
+        List<BrokerAccount> found = adapter.findAllConnected();
+
+        assertThat(found).contains(connected);
+        assertThat(found).doesNotContain(notConnected);
+    }
+
     private Long createUser() {
         return userAdapter.save(new User(null, "user-" + UUID.randomUUID() + "@example.com", "Broker Owner", NOW, NOW))
                 .id();
