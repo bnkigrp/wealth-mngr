@@ -12,11 +12,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.HoldingGainLossDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.OrderDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.TradeDtoMapperImpl;
+import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
@@ -25,6 +27,7 @@ import com.wealthmanager.application.SyncPositionsUseCase;
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.Holding;
+import com.wealthmanager.domain.HoldingGainLoss;
 import com.wealthmanager.domain.Money;
 import com.wealthmanager.domain.Order;
 import com.wealthmanager.domain.OrderStatus;
@@ -50,6 +53,7 @@ import org.springframework.test.web.servlet.MockMvc;
     GlobalExceptionHandler.class,
     PortfolioDtoMapperImpl.class,
     HoldingDtoMapperImpl.class,
+    HoldingGainLossDtoMapperImpl.class,
     PositionDtoMapperImpl.class,
     OrderDtoMapperImpl.class,
     TradeDtoMapperImpl.class,
@@ -67,6 +71,9 @@ class PortfolioControllerTest {
 
     @MockitoBean
     private CalculatePortfolioValueUseCase calculatePortfolioValueUseCase;
+
+    @MockitoBean
+    private CalculateGainLossUseCase calculateGainLossUseCase;
 
     @MockitoBean
     private SyncHoldingsUseCase syncHoldingsUseCase;
@@ -190,6 +197,36 @@ class PortfolioControllerTest {
                 .thenThrow(new NotFoundException("Portfolio not found: 10"));
 
         mockMvc.perform(get("/api/v1/portfolios/10/value"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldCalculateGainLoss() throws Exception {
+        HoldingGainLoss gainLoss = new HoldingGainLoss(
+                30L,
+                new BigDecimal("10"),
+                new Money(new BigDecimal("100"), "USD"),
+                new Money(new BigDecimal("150"), "USD"),
+                new Money(new BigDecimal("1000"), "USD"),
+                new Money(new BigDecimal("1500"), "USD"),
+                new Money(new BigDecimal("500"), "USD"),
+                new BigDecimal("50.00"));
+        when(calculateGainLossUseCase.calculateGainLoss(10L)).thenReturn(List.of(gainLoss));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/gain-loss"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].securityId").value(30))
+                .andExpect(jsonPath("$.data[0].gainLoss.amount").value(500))
+                .andExpect(jsonPath("$.data[0].gainLossPercent").value(50.00));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenCalculatingGainLossForMissingPortfolio() throws Exception {
+        when(calculateGainLossUseCase.calculateGainLoss(10L)).thenThrow(new NotFoundException("Portfolio not found: 10"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/gain-loss"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }

@@ -5,10 +5,12 @@ import com.wealthmanager.adapter.rest.dto.AddPositionRequest;
 import com.wealthmanager.adapter.rest.dto.ApiResponse;
 import com.wealthmanager.adapter.rest.dto.CreatePortfolioRequest;
 import com.wealthmanager.adapter.rest.dto.HoldingDto;
+import com.wealthmanager.adapter.rest.dto.HoldingGainLossDto;
 import com.wealthmanager.adapter.rest.dto.PortfolioDto;
 import com.wealthmanager.adapter.rest.dto.PortfolioSyncResponseDto;
 import com.wealthmanager.adapter.rest.dto.PositionDto;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapper;
+import com.wealthmanager.adapter.rest.mapper.HoldingGainLossDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.OrderDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapper;
@@ -17,6 +19,7 @@ import com.wealthmanager.adapter.rest.mapper.TradeDtoMapper;
 import com.wealthmanager.adapter.rest.dto.SyncHoldingsRequest;
 import com.wealthmanager.adapter.rest.dto.SyncPortfolioRequest;
 import com.wealthmanager.adapter.rest.dto.SyncPositionsRequest;
+import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
@@ -43,11 +46,13 @@ public class PortfolioController {
 
     private final PortfolioService portfolioService;
     private final CalculatePortfolioValueUseCase calculatePortfolioValueUseCase;
+    private final CalculateGainLossUseCase calculateGainLossUseCase;
     private final SyncHoldingsUseCase syncHoldingsUseCase;
     private final SyncPositionsUseCase syncPositionsUseCase;
     private final SyncPortfolioUseCase syncPortfolioUseCase;
     private final PortfolioDtoMapper portfolioDtoMapper;
     private final HoldingDtoMapper holdingDtoMapper;
+    private final HoldingGainLossDtoMapper holdingGainLossDtoMapper;
     private final PositionDtoMapper positionDtoMapper;
     private final OrderDtoMapper orderDtoMapper;
     private final TradeDtoMapper tradeDtoMapper;
@@ -56,22 +61,26 @@ public class PortfolioController {
     public PortfolioController(
             PortfolioService portfolioService,
             CalculatePortfolioValueUseCase calculatePortfolioValueUseCase,
+            CalculateGainLossUseCase calculateGainLossUseCase,
             SyncHoldingsUseCase syncHoldingsUseCase,
             SyncPositionsUseCase syncPositionsUseCase,
             SyncPortfolioUseCase syncPortfolioUseCase,
             PortfolioDtoMapper portfolioDtoMapper,
             HoldingDtoMapper holdingDtoMapper,
+            HoldingGainLossDtoMapper holdingGainLossDtoMapper,
             PositionDtoMapper positionDtoMapper,
             OrderDtoMapper orderDtoMapper,
             TradeDtoMapper tradeDtoMapper,
             MoneyDtoMapper moneyDtoMapper) {
         this.portfolioService = portfolioService;
         this.calculatePortfolioValueUseCase = calculatePortfolioValueUseCase;
+        this.calculateGainLossUseCase = calculateGainLossUseCase;
         this.syncHoldingsUseCase = syncHoldingsUseCase;
         this.syncPositionsUseCase = syncPositionsUseCase;
         this.syncPortfolioUseCase = syncPortfolioUseCase;
         this.portfolioDtoMapper = portfolioDtoMapper;
         this.holdingDtoMapper = holdingDtoMapper;
+        this.holdingGainLossDtoMapper = holdingGainLossDtoMapper;
         this.positionDtoMapper = positionDtoMapper;
         this.orderDtoMapper = orderDtoMapper;
         this.tradeDtoMapper = tradeDtoMapper;
@@ -137,6 +146,14 @@ public class PortfolioController {
     public ApiResponse<Map<String, BigDecimal>> calculateValue(@PathVariable Long portfolioId) {
         Map<String, BigDecimal> value = calculatePortfolioValueUseCase.calculatePortfolioValue(portfolioId);
         return ApiResponse.success(value, "Portfolio value calculated successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/gain-loss")
+    public ApiResponse<List<HoldingGainLossDto>> calculateGainLoss(@PathVariable Long portfolioId) {
+        List<HoldingGainLossDto> gainLoss = calculateGainLossUseCase.calculateGainLoss(portfolioId).stream()
+                .map(holdingGainLossDtoMapper::toDto)
+                .toList();
+        return ApiResponse.success(gainLoss, "Gain/loss calculated successfully.");
     }
 
     @PostMapping("/api/v1/portfolios/{portfolioId}/holdings/sync")

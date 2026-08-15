@@ -1,6 +1,7 @@
 package com.wealthmanager.bootstrap.config;
 
 import com.wealthmanager.application.BrokerAccountService;
+import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.GetBrokerProfileUseCase;
@@ -92,6 +93,12 @@ public class ApplicationServiceConfiguration {
     public CalculatePortfolioValueUseCase calculatePortfolioValueUseCase(
             PortfolioRepositoryPort portfolioRepositoryPort, HoldingRepositoryPort holdingRepositoryPort) {
         return new CalculatePortfolioValueUseCase(portfolioRepositoryPort, holdingRepositoryPort);
+    }
+
+    @Bean
+    public CalculateGainLossUseCase calculateGainLossUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort, HoldingRepositoryPort holdingRepositoryPort) {
+        return new CalculateGainLossUseCase(portfolioRepositoryPort, holdingRepositoryPort);
     }
 
     @Bean
