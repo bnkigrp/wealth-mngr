@@ -13,19 +13,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.OrderDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.TradeDtoMapperImpl;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
+import com.wealthmanager.application.SyncPortfolioUseCase;
 import com.wealthmanager.application.SyncPositionsUseCase;
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.Money;
+import com.wealthmanager.domain.Order;
+import com.wealthmanager.domain.OrderStatus;
+import com.wealthmanager.domain.OrderType;
 import com.wealthmanager.domain.Portfolio;
 import com.wealthmanager.domain.Position;
 import com.wealthmanager.domain.PositionType;
+import com.wealthmanager.domain.Trade;
+import com.wealthmanager.domain.TransactionType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -43,6 +51,8 @@ import org.springframework.test.web.servlet.MockMvc;
     PortfolioDtoMapperImpl.class,
     HoldingDtoMapperImpl.class,
     PositionDtoMapperImpl.class,
+    OrderDtoMapperImpl.class,
+    TradeDtoMapperImpl.class,
     MoneyDtoMapperImpl.class
 })
 class PortfolioControllerTest {
@@ -63,6 +73,9 @@ class PortfolioControllerTest {
 
     @MockitoBean
     private SyncPositionsUseCase syncPositionsUseCase;
+
+    @MockitoBean
+    private SyncPortfolioUseCase syncPortfolioUseCase;
 
     @Test
     void shouldCreatePortfolio() throws Exception {
@@ -231,5 +244,55 @@ class PortfolioControllerTest {
                         .content("{\"brokerAccountId\":20}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode").value("WM-409"));
+    }
+
+    @Test
+    void shouldSyncPortfolio() throws Exception {
+        Money price = new Money(new BigDecimal("1500.5"), "INR");
+        List<Holding> holdings = List.of(new Holding(30L, 10L, 20L, BigDecimal.TEN, price, price, NOW, NOW));
+        List<Position> positions =
+                List.of(new Position(40L, 10L, 20L, PositionType.NET, BigDecimal.TEN, price, price, NOW, NOW));
+        List<Order> orders = List.of(new Order(
+                50L, 10L, 20L, "order-1", TransactionType.BUY, OrderType.LIMIT, BigDecimal.TEN, price,
+                OrderStatus.COMPLETE, NOW, NOW, NOW));
+        List<Trade> trades = List.of(new Trade(
+                60L, 50L, 10L, 20L, "trade-1", TransactionType.BUY, BigDecimal.TEN, price, NOW, NOW, NOW));
+        when(syncPortfolioUseCase.syncPortfolio(10L, 20L))
+                .thenReturn(new SyncPortfolioUseCase.PortfolioSyncResult(holdings, positions, orders, trades));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/sync")
+                        .contentType("application/json")
+                        .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.holdings", hasSize(1)))
+                .andExpect(jsonPath("$.data.positions", hasSize(1)))
+                .andExpect(jsonPath("$.data.orders", hasSize(1)))
+                .andExpect(jsonPath("$.data.trades", hasSize(1)))
+                .andExpect(jsonPath("$.data.orders[0].brokerOrderId").value("order-1"))
+                .andExpect(jsonPath("$.data.trades[0].brokerTradeId").value("trade-1"));
+    }
+
+    @Test
+    void shouldReturnConflictWhenSyncingPortfolioForDisconnectedBrokerAccount() throws Exception {
+        when(syncPortfolioUseCase.syncPortfolio(10L, 20L))
+                .thenThrow(new ConflictException("Broker account is not connected: 20"));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/sync")
+                        .contentType("application/json")
+                        .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenSyncingPortfolioForMissingPortfolio() throws Exception {
+        when(syncPortfolioUseCase.syncPortfolio(10L, 20L))
+                .thenThrow(new NotFoundException("Portfolio not found: 10"));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/sync")
+                        .contentType("application/json")
+                        .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }
 }

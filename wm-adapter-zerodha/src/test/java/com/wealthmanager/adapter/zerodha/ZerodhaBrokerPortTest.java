@@ -10,6 +10,7 @@ import com.wealthmanager.domain.BrokerFunds;
 import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
+import com.wealthmanager.domain.BrokerProfile;
 import com.wealthmanager.domain.BrokerSession;
 import com.wealthmanager.domain.BrokerTrade;
 import com.wealthmanager.domain.Exchange;
@@ -204,5 +205,23 @@ class ZerodhaBrokerPortTest {
         BrokerFunds commodity = funds.stream().filter(f -> f.segment().equals("commodity")).findFirst().orElseThrow();
         assertThat(commodity.net().amount()).isEqualByComparingTo(new BigDecimal("5000"));
         assertThat(commodity.utilisedDebits().amount()).isEqualByComparingTo(new BigDecimal("250.5"));
+    }
+
+    @Test
+    void shouldFetchProfile() {
+        mockServer
+                .expect(requestTo("https://api.kite.trade/user/profile"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("Authorization", "token test-api-key:abc-token"))
+                .andRespond(withSuccess(
+                        "{\"status\":\"success\",\"data\":{\"user_id\":\"AB1234\",\"user_name\":\"John Doe\","
+                                + "\"email\":\"john@example.com\"}}",
+                        MediaType.APPLICATION_JSON));
+
+        BrokerProfile profile = zerodhaBrokerPort.fetchProfile("abc-token");
+
+        assertThat(profile.brokerClientId()).isEqualTo("AB1234");
+        assertThat(profile.userName()).isEqualTo("John Doe");
+        assertThat(profile.email()).isEqualTo("john@example.com");
     }
 }

@@ -3,11 +3,13 @@ package com.wealthmanager.bootstrap.config;
 import com.wealthmanager.application.BrokerAccountService;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.GetBrokerFundsUseCase;
+import com.wealthmanager.application.GetBrokerProfileUseCase;
 import com.wealthmanager.application.OrderService;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.SecurityService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
 import com.wealthmanager.application.SyncOrdersUseCase;
+import com.wealthmanager.application.SyncPortfolioUseCase;
 import com.wealthmanager.application.SyncPositionsUseCase;
 import com.wealthmanager.application.SyncTradesUseCase;
 import com.wealthmanager.application.TradeService;
@@ -154,6 +156,12 @@ public class ApplicationServiceConfiguration {
     }
 
     @Bean
+    public GetBrokerProfileUseCase getBrokerProfileUseCase(
+            BrokerAccountRepositoryPort brokerAccountRepositoryPort, BrokerPort brokerPort) {
+        return new GetBrokerProfileUseCase(brokerAccountRepositoryPort, brokerPort);
+    }
+
+    @Bean
     public SyncTradesUseCase syncTradesUseCase(
             PortfolioRepositoryPort portfolioRepositoryPort,
             BrokerAccountRepositoryPort brokerAccountRepositoryPort,
@@ -170,5 +178,15 @@ public class ApplicationServiceConfiguration {
                 securityRepositoryPort,
                 brokerPort,
                 clock);
+    }
+
+    @Bean
+    public SyncPortfolioUseCase syncPortfolioUseCase(
+            SyncHoldingsUseCase syncHoldingsUseCase,
+            SyncPositionsUseCase syncPositionsUseCase,
+            SyncOrdersUseCase syncOrdersUseCase,
+            SyncTradesUseCase syncTradesUseCase) {
+        return new SyncPortfolioUseCase(
+                syncHoldingsUseCase, syncPositionsUseCase, syncOrdersUseCase, syncTradesUseCase);
     }
 }

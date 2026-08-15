@@ -10,15 +10,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
 import com.wealthmanager.adapter.rest.mapper.BrokerAccountDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.BrokerFundsDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.BrokerProfileDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapperImpl;
 import com.wealthmanager.application.BrokerAccountService;
 import com.wealthmanager.application.GetBrokerFundsUseCase;
+import com.wealthmanager.application.GetBrokerProfileUseCase;
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.BrokerAccount;
 import com.wealthmanager.domain.BrokerAccountStatus;
 import com.wealthmanager.domain.BrokerFunds;
 import com.wealthmanager.domain.BrokerName;
+import com.wealthmanager.domain.BrokerProfile;
 import com.wealthmanager.domain.Money;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -31,7 +34,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(BrokerAccountController.class)
-@Import({GlobalExceptionHandler.class, BrokerAccountDtoMapperImpl.class, BrokerFundsDtoMapperImpl.class, MoneyDtoMapperImpl.class})
+@Import({
+    GlobalExceptionHandler.class,
+    BrokerAccountDtoMapperImpl.class,
+    BrokerFundsDtoMapperImpl.class,
+    BrokerProfileDtoMapperImpl.class,
+    MoneyDtoMapperImpl.class
+})
 class BrokerAccountControllerTest {
 
     private static final Instant NOW = Instant.parse("2026-01-15T09:00:00Z");
@@ -44,6 +53,9 @@ class BrokerAccountControllerTest {
 
     @MockitoBean
     private GetBrokerFundsUseCase getBrokerFundsUseCase;
+
+    @MockitoBean
+    private GetBrokerProfileUseCase getBrokerProfileUseCase;
 
     @Test
     void shouldConnectBrokerAccount() throws Exception {
@@ -135,6 +147,37 @@ class BrokerAccountControllerTest {
         when(getBrokerFundsUseCase.getFunds(10L)).thenThrow(new NotFoundException("Broker account not found: 10"));
 
         mockMvc.perform(get("/api/v1/broker-accounts/10/funds"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldGetProfile() throws Exception {
+        when(getBrokerProfileUseCase.getProfile(10L))
+                .thenReturn(new BrokerProfile("AB1234", "John Doe", "john@example.com"));
+
+        mockMvc.perform(get("/api/v1/broker-accounts/10/profile"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.brokerClientId").value("AB1234"))
+                .andExpect(jsonPath("$.data.userName").value("John Doe"))
+                .andExpect(jsonPath("$.data.email").value("john@example.com"));
+    }
+
+    @Test
+    void shouldReturnConflictWhenGettingProfileForDisconnectedBrokerAccount() throws Exception {
+        when(getBrokerProfileUseCase.getProfile(10L))
+                .thenThrow(new ConflictException("Broker account is not connected: 10"));
+
+        mockMvc.perform(get("/api/v1/broker-accounts/10/profile"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenGettingProfileForMissingBrokerAccount() throws Exception {
+        when(getBrokerProfileUseCase.getProfile(10L)).thenThrow(new NotFoundException("Broker account not found: 10"));
+
+        mockMvc.perform(get("/api/v1/broker-accounts/10/profile"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }

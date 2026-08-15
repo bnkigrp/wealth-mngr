@@ -4,12 +4,14 @@ import com.wealthmanager.adapter.zerodha.dto.KiteHoldingsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteMarginsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteOrdersResponse;
 import com.wealthmanager.adapter.zerodha.dto.KitePositionsResponse;
+import com.wealthmanager.adapter.zerodha.dto.KiteProfileResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteSessionResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteTradesResponse;
 import com.wealthmanager.domain.BrokerFunds;
 import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
+import com.wealthmanager.domain.BrokerProfile;
 import com.wealthmanager.domain.BrokerSession;
 import com.wealthmanager.domain.BrokerTrade;
 import com.wealthmanager.domain.Exchange;
@@ -206,6 +208,19 @@ public class ZerodhaBrokerPort implements BrokerPort {
                 new Money(segmentData.net(), "INR"),
                 new Money(segmentData.available().cash(), "INR"),
                 new Money(segmentData.utilised().debits(), "INR"));
+    }
+
+    @Override
+    public BrokerProfile fetchProfile(String accessToken) {
+        KiteProfileResponse response = restClient
+                .get()
+                .uri("/user/profile")
+                .header("X-Kite-Version", KITE_VERSION)
+                .header("Authorization", "token " + properties.apiKey() + ":" + accessToken)
+                .retrieve()
+                .body(KiteProfileResponse.class);
+
+        return new BrokerProfile(response.data().userId(), response.data().userName(), response.data().email());
     }
 
     private static OrderStatus mapOrderStatus(String kiteStatus) {
