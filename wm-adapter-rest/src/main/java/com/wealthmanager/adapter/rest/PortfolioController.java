@@ -7,6 +7,8 @@ import com.wealthmanager.adapter.rest.dto.CreatePortfolioRequest;
 import com.wealthmanager.adapter.rest.dto.HoldingDto;
 import com.wealthmanager.adapter.rest.dto.HoldingGainLossDto;
 import com.wealthmanager.adapter.rest.dto.PortfolioDto;
+import com.wealthmanager.adapter.rest.dto.PortfolioSnapshotDto;
+import com.wealthmanager.adapter.rest.dto.PortfolioSummaryDto;
 import com.wealthmanager.adapter.rest.dto.PortfolioSyncResponseDto;
 import com.wealthmanager.adapter.rest.dto.PositionDto;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapper;
@@ -14,6 +16,8 @@ import com.wealthmanager.adapter.rest.mapper.HoldingGainLossDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.OrderDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapper;
+import com.wealthmanager.adapter.rest.mapper.PortfolioSnapshotDtoMapper;
+import com.wealthmanager.adapter.rest.mapper.PortfolioSummaryDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.TradeDtoMapper;
 import com.wealthmanager.adapter.rest.dto.SyncHoldingsRequest;
@@ -21,7 +25,10 @@ import com.wealthmanager.adapter.rest.dto.SyncPortfolioRequest;
 import com.wealthmanager.adapter.rest.dto.SyncPositionsRequest;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
+import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
+import com.wealthmanager.application.GetPortfolioSummaryUseCase;
 import com.wealthmanager.application.PortfolioService;
+import com.wealthmanager.application.RecordPortfolioSnapshotUseCase;
 import com.wealthmanager.application.SyncHoldingsUseCase;
 import com.wealthmanager.application.SyncPortfolioUseCase;
 import com.wealthmanager.application.SyncPositionsUseCase;
@@ -47,12 +54,17 @@ public class PortfolioController {
     private final PortfolioService portfolioService;
     private final CalculatePortfolioValueUseCase calculatePortfolioValueUseCase;
     private final CalculateGainLossUseCase calculateGainLossUseCase;
+    private final GetPortfolioSummaryUseCase getPortfolioSummaryUseCase;
+    private final RecordPortfolioSnapshotUseCase recordPortfolioSnapshotUseCase;
+    private final GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase;
     private final SyncHoldingsUseCase syncHoldingsUseCase;
     private final SyncPositionsUseCase syncPositionsUseCase;
     private final SyncPortfolioUseCase syncPortfolioUseCase;
     private final PortfolioDtoMapper portfolioDtoMapper;
     private final HoldingDtoMapper holdingDtoMapper;
     private final HoldingGainLossDtoMapper holdingGainLossDtoMapper;
+    private final PortfolioSummaryDtoMapper portfolioSummaryDtoMapper;
+    private final PortfolioSnapshotDtoMapper portfolioSnapshotDtoMapper;
     private final PositionDtoMapper positionDtoMapper;
     private final OrderDtoMapper orderDtoMapper;
     private final TradeDtoMapper tradeDtoMapper;
@@ -62,12 +74,17 @@ public class PortfolioController {
             PortfolioService portfolioService,
             CalculatePortfolioValueUseCase calculatePortfolioValueUseCase,
             CalculateGainLossUseCase calculateGainLossUseCase,
+            GetPortfolioSummaryUseCase getPortfolioSummaryUseCase,
+            RecordPortfolioSnapshotUseCase recordPortfolioSnapshotUseCase,
+            GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase,
             SyncHoldingsUseCase syncHoldingsUseCase,
             SyncPositionsUseCase syncPositionsUseCase,
             SyncPortfolioUseCase syncPortfolioUseCase,
             PortfolioDtoMapper portfolioDtoMapper,
             HoldingDtoMapper holdingDtoMapper,
             HoldingGainLossDtoMapper holdingGainLossDtoMapper,
+            PortfolioSummaryDtoMapper portfolioSummaryDtoMapper,
+            PortfolioSnapshotDtoMapper portfolioSnapshotDtoMapper,
             PositionDtoMapper positionDtoMapper,
             OrderDtoMapper orderDtoMapper,
             TradeDtoMapper tradeDtoMapper,
@@ -75,12 +92,17 @@ public class PortfolioController {
         this.portfolioService = portfolioService;
         this.calculatePortfolioValueUseCase = calculatePortfolioValueUseCase;
         this.calculateGainLossUseCase = calculateGainLossUseCase;
+        this.getPortfolioSummaryUseCase = getPortfolioSummaryUseCase;
+        this.recordPortfolioSnapshotUseCase = recordPortfolioSnapshotUseCase;
+        this.getPortfolioSnapshotsUseCase = getPortfolioSnapshotsUseCase;
         this.syncHoldingsUseCase = syncHoldingsUseCase;
         this.syncPositionsUseCase = syncPositionsUseCase;
         this.syncPortfolioUseCase = syncPortfolioUseCase;
         this.portfolioDtoMapper = portfolioDtoMapper;
         this.holdingDtoMapper = holdingDtoMapper;
         this.holdingGainLossDtoMapper = holdingGainLossDtoMapper;
+        this.portfolioSummaryDtoMapper = portfolioSummaryDtoMapper;
+        this.portfolioSnapshotDtoMapper = portfolioSnapshotDtoMapper;
         this.positionDtoMapper = positionDtoMapper;
         this.orderDtoMapper = orderDtoMapper;
         this.tradeDtoMapper = tradeDtoMapper;
@@ -154,6 +176,28 @@ public class PortfolioController {
                 .map(holdingGainLossDtoMapper::toDto)
                 .toList();
         return ApiResponse.success(gainLoss, "Gain/loss calculated successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/summary")
+    public ApiResponse<PortfolioSummaryDto> getSummary(@PathVariable Long portfolioId) {
+        PortfolioSummaryDto summary = portfolioSummaryDtoMapper.toDto(getPortfolioSummaryUseCase.getSummary(portfolioId));
+        return ApiResponse.success(summary, "Portfolio summary retrieved successfully.");
+    }
+
+    @PostMapping("/api/v1/portfolios/{portfolioId}/snapshots")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<PortfolioSnapshotDto> recordSnapshot(@PathVariable Long portfolioId) {
+        PortfolioSnapshotDto snapshot =
+                portfolioSnapshotDtoMapper.toDto(recordPortfolioSnapshotUseCase.recordSnapshot(portfolioId));
+        return ApiResponse.success(snapshot, "Portfolio snapshot recorded successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/snapshots")
+    public ApiResponse<List<PortfolioSnapshotDto>> listSnapshots(@PathVariable Long portfolioId) {
+        List<PortfolioSnapshotDto> snapshots = getPortfolioSnapshotsUseCase.getSnapshots(portfolioId).stream()
+                .map(portfolioSnapshotDtoMapper::toDto)
+                .toList();
+        return ApiResponse.success(snapshots, "Portfolio snapshots retrieved successfully.");
     }
 
     @PostMapping("/api/v1/portfolios/{portfolioId}/holdings/sync")

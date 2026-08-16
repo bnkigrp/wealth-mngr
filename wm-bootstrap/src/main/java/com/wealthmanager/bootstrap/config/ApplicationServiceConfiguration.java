@@ -5,8 +5,11 @@ import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.GetBrokerProfileUseCase;
+import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
+import com.wealthmanager.application.GetPortfolioSummaryUseCase;
 import com.wealthmanager.application.OrderService;
 import com.wealthmanager.application.PortfolioService;
+import com.wealthmanager.application.RecordPortfolioSnapshotUseCase;
 import com.wealthmanager.application.ScheduledPortfolioSyncUseCase;
 import com.wealthmanager.application.SecurityService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
@@ -22,6 +25,7 @@ import com.wealthmanager.ports.BrokerPort;
 import com.wealthmanager.ports.HoldingRepositoryPort;
 import com.wealthmanager.ports.OrderRepositoryPort;
 import com.wealthmanager.ports.PortfolioRepositoryPort;
+import com.wealthmanager.ports.PortfolioSnapshotRepositoryPort;
 import com.wealthmanager.ports.PositionRepositoryPort;
 import com.wealthmanager.ports.SecurityRepositoryPort;
 import com.wealthmanager.ports.TradeRepositoryPort;
@@ -99,6 +103,26 @@ public class ApplicationServiceConfiguration {
     public CalculateGainLossUseCase calculateGainLossUseCase(
             PortfolioRepositoryPort portfolioRepositoryPort, HoldingRepositoryPort holdingRepositoryPort) {
         return new CalculateGainLossUseCase(portfolioRepositoryPort, holdingRepositoryPort);
+    }
+
+    @Bean
+    public GetPortfolioSummaryUseCase getPortfolioSummaryUseCase(CalculateGainLossUseCase calculateGainLossUseCase) {
+        return new GetPortfolioSummaryUseCase(calculateGainLossUseCase);
+    }
+
+    @Bean
+    public RecordPortfolioSnapshotUseCase recordPortfolioSnapshotUseCase(
+            GetPortfolioSummaryUseCase getPortfolioSummaryUseCase,
+            PortfolioSnapshotRepositoryPort portfolioSnapshotRepositoryPort,
+            Clock clock) {
+        return new RecordPortfolioSnapshotUseCase(getPortfolioSummaryUseCase, portfolioSnapshotRepositoryPort, clock);
+    }
+
+    @Bean
+    public GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            PortfolioSnapshotRepositoryPort portfolioSnapshotRepositoryPort) {
+        return new GetPortfolioSnapshotsUseCase(portfolioRepositoryPort, portfolioSnapshotRepositoryPort);
     }
 
     @Bean

@@ -71,9 +71,29 @@ class PortfolioSnapshotRepositoryAdapterTest extends AbstractPostgresAdapterTest
     }
 
     @Test
+    void shouldFindByPortfolioIdAndSnapshotDate() {
+        Long portfolioId = createPortfolio();
+        PortfolioSnapshot saved = adapter.save(new PortfolioSnapshot(
+                null,
+                portfolioId,
+                LocalDate.parse("2026-03-01"),
+                new Money(new BigDecimal("7000"), "USD"),
+                new Money(new BigDecimal("6000"), "USD"),
+                new Money(new BigDecimal("1000"), "USD"),
+                NOW));
+
+        assertThat(adapter.findByPortfolioIdAndSnapshotDate(portfolioId, LocalDate.parse("2026-03-01")))
+                .get()
+                .usingRecursiveComparison()
+                .withComparatorForType(BigDecimal::compareTo, BigDecimal.class)
+                .isEqualTo(saved);
+    }
+
+    @Test
     void shouldReturnEmptyWhenNotFound() {
         assertThat(adapter.findById(-1L)).isEmpty();
         assertThat(adapter.findByPortfolioId(-1L)).isEmpty();
+        assertThat(adapter.findByPortfolioIdAndSnapshotDate(-1L, LocalDate.parse("2026-01-01"))).isEmpty();
     }
 
     private Long createPortfolio() {

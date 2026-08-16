@@ -16,16 +16,22 @@ import com.wealthmanager.adapter.rest.mapper.HoldingGainLossDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.OrderDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PortfolioDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.PortfolioSnapshotDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.PortfolioSummaryDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.TradeDtoMapperImpl;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
+import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
+import com.wealthmanager.application.GetPortfolioSummaryUseCase;
 import com.wealthmanager.application.PortfolioService;
+import com.wealthmanager.application.RecordPortfolioSnapshotUseCase;
 import com.wealthmanager.application.SyncHoldingsUseCase;
 import com.wealthmanager.application.SyncPortfolioUseCase;
 import com.wealthmanager.application.SyncPositionsUseCase;
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.CurrencySummary;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.HoldingGainLoss;
 import com.wealthmanager.domain.Money;
@@ -33,12 +39,15 @@ import com.wealthmanager.domain.Order;
 import com.wealthmanager.domain.OrderStatus;
 import com.wealthmanager.domain.OrderType;
 import com.wealthmanager.domain.Portfolio;
+import com.wealthmanager.domain.PortfolioSnapshot;
+import com.wealthmanager.domain.PortfolioSummary;
 import com.wealthmanager.domain.Position;
 import com.wealthmanager.domain.PositionType;
 import com.wealthmanager.domain.Trade;
 import com.wealthmanager.domain.TransactionType;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -54,6 +63,8 @@ import org.springframework.test.web.servlet.MockMvc;
     PortfolioDtoMapperImpl.class,
     HoldingDtoMapperImpl.class,
     HoldingGainLossDtoMapperImpl.class,
+    PortfolioSummaryDtoMapperImpl.class,
+    PortfolioSnapshotDtoMapperImpl.class,
     PositionDtoMapperImpl.class,
     OrderDtoMapperImpl.class,
     TradeDtoMapperImpl.class,
@@ -74,6 +85,15 @@ class PortfolioControllerTest {
 
     @MockitoBean
     private CalculateGainLossUseCase calculateGainLossUseCase;
+
+    @MockitoBean
+    private GetPortfolioSummaryUseCase getPortfolioSummaryUseCase;
+
+    @MockitoBean
+    private RecordPortfolioSnapshotUseCase recordPortfolioSnapshotUseCase;
+
+    @MockitoBean
+    private GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase;
 
     @MockitoBean
     private SyncHoldingsUseCase syncHoldingsUseCase;
@@ -227,6 +247,74 @@ class PortfolioControllerTest {
         when(calculateGainLossUseCase.calculateGainLoss(10L)).thenThrow(new NotFoundException("Portfolio not found: 10"));
 
         mockMvc.perform(get("/api/v1/portfolios/10/gain-loss"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldGetPortfolioSummary() throws Exception {
+        CurrencySummary usdSummary = new CurrencySummary(
+                "USD", new BigDecimal("1500"), new BigDecimal("1000"), new BigDecimal("500"), new BigDecimal("50.00"));
+        when(getPortfolioSummaryUseCase.getSummary(10L))
+                .thenReturn(new PortfolioSummary(10L, 1, List.of(usdSummary)));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/summary"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.portfolioId").value(10))
+                .andExpect(jsonPath("$.data.holdingCount").value(1))
+                .andExpect(jsonPath("$.data.currencySummaries", hasSize(1)))
+                .andExpect(jsonPath("$.data.currencySummaries[0].currency").value("USD"))
+                .andExpect(jsonPath("$.data.currencySummaries[0].gainLoss").value(500));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenGettingSummaryForMissingPortfolio() throws Exception {
+        when(getPortfolioSummaryUseCase.getSummary(10L)).thenThrow(new NotFoundException("Portfolio not found: 10"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/summary"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldRecordSnapshot() throws Exception {
+        Money value = new Money(new BigDecimal("1500"), "USD");
+        PortfolioSnapshot snapshot = new PortfolioSnapshot(1L, 10L, LocalDate.parse("2026-01-15"), value, value, value, NOW);
+        when(recordPortfolioSnapshotUseCase.recordSnapshot(10L)).thenReturn(snapshot);
+
+        mockMvc.perform(post("/api/v1/portfolios/10/snapshots"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.id").value(1))
+                .andExpect(jsonPath("$.data.snapshotDate").value("2026-01-15"));
+    }
+
+    @Test
+    void shouldReturnConflictWhenRecordingSnapshotForMultiCurrencyPortfolio() throws Exception {
+        when(recordPortfolioSnapshotUseCase.recordSnapshot(10L))
+                .thenThrow(new ConflictException("Cannot record a snapshot for a portfolio with 2 currencies; expected exactly 1"));
+
+        mockMvc.perform(post("/api/v1/portfolios/10/snapshots"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
+    }
+
+    @Test
+    void shouldListSnapshots() throws Exception {
+        Money value = new Money(new BigDecimal("1500"), "USD");
+        PortfolioSnapshot snapshot = new PortfolioSnapshot(1L, 10L, LocalDate.parse("2026-01-15"), value, value, value, NOW);
+        when(getPortfolioSnapshotsUseCase.getSnapshots(10L)).thenReturn(List.of(snapshot));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/snapshots"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].snapshotDate").value("2026-01-15"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenListingSnapshotsForMissingPortfolio() throws Exception {
+        when(getPortfolioSnapshotsUseCase.getSnapshots(10L)).thenThrow(new NotFoundException("Portfolio not found: 10"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/snapshots"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }
