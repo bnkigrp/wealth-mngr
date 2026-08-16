@@ -1,0 +1,82 @@
+package com.wealthmanager.adapter.excel;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.wealthmanager.domain.CurrencySummary;
+import com.wealthmanager.domain.Money;
+import com.wealthmanager.domain.PortfolioReportData;
+import com.wealthmanager.domain.PortfolioReportRow;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.jupiter.api.Test;
+
+class ExcelPortfolioReportAdapterTest {
+
+    private static final Instant NOW = Instant.parse("2026-01-15T09:00:00Z");
+
+    private final ExcelPortfolioReportAdapter adapter = new ExcelPortfolioReportAdapter();
+
+    @Test
+    void shouldGenerateWorkbookWithTitleHoldingsAndSummary() throws IOException {
+        Money avgPrice = new Money(new BigDecimal("100"), "USD");
+        Money lastPrice = new Money(new BigDecimal("150"), "USD");
+        Money costBasis = new Money(new BigDecimal("1000"), "USD");
+        Money marketValue = new Money(new BigDecimal("1500"), "USD");
+        Money gainLoss = new Money(new BigDecimal("500"), "USD");
+        PortfolioReportRow row = new PortfolioReportRow(
+                "INFY", "Infosys", BigDecimal.TEN, avgPrice, lastPrice, costBasis, marketValue, gainLoss,
+                new BigDecimal("50.00"));
+        CurrencySummary summary = new CurrencySummary(
+                "USD", new BigDecimal("1500"), new BigDecimal("1000"), new BigDecimal("500"), new BigDecimal("50.00"));
+        PortfolioReportData data = new PortfolioReportData(10L, "Retirement", NOW, List.of(row), List.of(summary));
+
+        byte[] bytes = adapter.generatePortfolioSummaryReport(data);
+
+        assertThat(bytes).isNotEmpty();
+
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(bytes))) {
+            XSSFSheet sheet = workbook.getSheetAt(0);
+            assertThat(sheet.getSheetName()).isEqualTo("Portfolio Report");
+            assertThat(sheet.getRow(0).getCell(0).getStringCellValue()).contains("Retirement");
+            assertThat(sheet.getRow(1).getCell(0).getStringCellValue()).contains("Generated:");
+
+            Row headerRow = sheet.getRow(3);
+            assertThat(headerRow.getCell(0).getStringCellValue()).isEqualTo("Symbol");
+
+            Row holdingRow = sheet.getRow(4);
+            assertThat(holdingRow.getCell(0).getStringCellValue()).isEqualTo("INFY");
+            assertThat(holdingRow.getCell(1).getStringCellValue()).isEqualTo("Infosys");
+            assertThat(holdingRow.getCell(2).getNumericCellValue()).isEqualTo(10.0);
+            assertThat(holdingRow.getCell(6).getNumericCellValue()).isEqualTo(1500.0);
+            assertThat(holdingRow.getCell(7).getNumericCellValue()).isEqualTo(500.0);
+
+            Row summaryHeaderRow = sheet.getRow(6);
+            assertThat(summaryHeaderRow.getCell(0).getStringCellValue()).isEqualTo("Currency");
+
+            Row summaryRow = sheet.getRow(7);
+            assertThat(summaryRow.getCell(0).getStringCellValue()).isEqualTo("USD");
+            assertThat(summaryRow.getCell(1).getNumericCellValue()).isEqualTo(1500.0);
+        }
+    }
+
+    @Test
+    void shouldGenerateWorkbookWithNoHoldings() throws IOException {
+        PortfolioReportData data = new PortfolioReportData(10L, "Empty Portfolio", NOW, List.of(), List.of());
+
+        byte[] bytes = adapter.generatePortfolioSummaryReport(data);
+
+        assertThat(bytes).isNotEmpty();
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(bytes))) {
+            XSSFSheet sheet = workbook.getSheetAt(0);
+            assertThat(sheet.getRow(0).getCell(0).getStringCellValue()).contains("Empty Portfolio");
+            assertThat(sheet.getRow(3).getCell(0).getStringCellValue()).isEqualTo("Symbol");
+            assertThat(sheet.getRow(5).getCell(0).getStringCellValue()).isEqualTo("Currency");
+        }
+    }
+}

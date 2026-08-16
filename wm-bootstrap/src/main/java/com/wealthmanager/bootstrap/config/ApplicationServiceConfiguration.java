@@ -8,6 +8,7 @@ import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.CalculateDividendTotalsUseCase;
 import com.wealthmanager.application.CalculateXirrUseCase;
 import com.wealthmanager.application.DividendService;
+import com.wealthmanager.application.GeneratePortfolioReportUseCase;
 import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.GetBrokerProfileUseCase;
 import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
@@ -30,6 +31,7 @@ import com.wealthmanager.ports.BrokerPort;
 import com.wealthmanager.ports.DividendRepositoryPort;
 import com.wealthmanager.ports.HoldingRepositoryPort;
 import com.wealthmanager.ports.OrderRepositoryPort;
+import com.wealthmanager.ports.PortfolioReportPort;
 import com.wealthmanager.ports.PortfolioRepositoryPort;
 import com.wealthmanager.ports.PortfolioSnapshotRepositoryPort;
 import com.wealthmanager.ports.PositionRepositoryPort;
@@ -137,6 +139,19 @@ public class ApplicationServiceConfiguration {
     @Bean
     public GetPortfolioSummaryUseCase getPortfolioSummaryUseCase(CalculateGainLossUseCase calculateGainLossUseCase) {
         return new GetPortfolioSummaryUseCase(calculateGainLossUseCase);
+    }
+
+    @Bean
+    public GeneratePortfolioReportUseCase generatePortfolioReportUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            SecurityRepositoryPort securityRepositoryPort,
+            CalculateGainLossUseCase calculateGainLossUseCase,
+            GetPortfolioSummaryUseCase getPortfolioSummaryUseCase,
+            PortfolioReportPort portfolioReportPort,
+            Clock clock) {
+        return new GeneratePortfolioReportUseCase(
+                portfolioRepositoryPort, securityRepositoryPort, calculateGainLossUseCase,
+                getPortfolioSummaryUseCase, portfolioReportPort, clock);
     }
 
     @Bean
