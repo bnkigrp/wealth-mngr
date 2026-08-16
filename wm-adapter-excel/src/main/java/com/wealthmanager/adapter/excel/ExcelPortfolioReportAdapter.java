@@ -1,14 +1,20 @@
 package com.wealthmanager.adapter.excel;
 
 import com.wealthmanager.domain.CurrencySummary;
+import com.wealthmanager.domain.DividendReportData;
+import com.wealthmanager.domain.DividendReportRow;
+import com.wealthmanager.domain.HistoricalReportData;
 import com.wealthmanager.domain.PortfolioReportData;
 import com.wealthmanager.domain.PortfolioReportRow;
+import com.wealthmanager.domain.PortfolioSnapshot;
 import com.wealthmanager.ports.PortfolioReportPort;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
@@ -30,6 +36,14 @@ public class ExcelPortfolioReportAdapter implements PortfolioReportPort {
 
     private static final String[] SUMMARY_HEADER = {
         "Currency", "Market Value", "Cost Basis", "Gain/Loss", "Gain/Loss %"
+    };
+
+    private static final String[] DIVIDEND_HEADER = {"Symbol", "Name", "Amount", "Currency", "Payment Date"};
+
+    private static final String[] DIVIDEND_TOTALS_HEADER = {"Currency", "Total"};
+
+    private static final String[] HISTORICAL_HEADER = {
+        "Date", "Currency", "Total Value", "Total Investment", "Total P&L"
     };
 
     @Override
@@ -66,6 +80,97 @@ public class ExcelPortfolioReportAdapter implements PortfolioReportPort {
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to generate portfolio Excel report", e);
         }
+    }
+
+    @Override
+    public byte[] generateDividendReport(DividendReportData data) {
+        try (XSSFWorkbook workbook = new XSSFWorkbook()) {
+            XSSFSheet sheet = workbook.createSheet("Dividend Report");
+            CellStyle titleStyle = titleStyle(workbook);
+            CellStyle headerStyle = headerStyle(workbook);
+
+            int rowIndex = 0;
+            rowIndex = writeTitleRow(sheet, rowIndex, titleStyle, "Dividend Report: " + data.portfolioName());
+            rowIndex = writeTitleRow(sheet, rowIndex, null, "Generated: " + TIMESTAMP_FORMAT.format(data.generatedAt()));
+            rowIndex++;
+
+            rowIndex = writeHeaderRow(sheet, rowIndex, headerStyle, DIVIDEND_HEADER);
+            for (DividendReportRow reportRow : data.rows()) {
+                rowIndex = writeDividendRow(sheet, rowIndex, reportRow);
+            }
+            rowIndex++;
+
+            rowIndex = writeHeaderRow(sheet, rowIndex, headerStyle, DIVIDEND_TOTALS_HEADER);
+            for (Map.Entry<String, BigDecimal> entry : data.totalsByCurrency().entrySet()) {
+                writeDividendTotalRow(sheet, rowIndex, entry.getKey(), entry.getValue());
+                rowIndex++;
+            }
+
+            for (int column = 0; column < DIVIDEND_HEADER.length; column++) {
+                sheet.autoSizeColumn(column);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to generate dividend Excel report", e);
+        }
+    }
+
+    @Override
+    public byte[] generateHistoricalReport(HistoricalReportData data) {
+        try (XSSFWorkbook workbook = new XSSFWorkbook()) {
+            XSSFSheet sheet = workbook.createSheet("Historical Report");
+            CellStyle titleStyle = titleStyle(workbook);
+            CellStyle headerStyle = headerStyle(workbook);
+
+            int rowIndex = 0;
+            rowIndex = writeTitleRow(sheet, rowIndex, titleStyle, "Historical Report: " + data.portfolioName());
+            rowIndex = writeTitleRow(sheet, rowIndex, null, "Generated: " + TIMESTAMP_FORMAT.format(data.generatedAt()));
+            rowIndex++;
+
+            rowIndex = writeHeaderRow(sheet, rowIndex, headerStyle, HISTORICAL_HEADER);
+            for (PortfolioSnapshot snapshot : data.snapshots()) {
+                rowIndex = writeSnapshotRow(sheet, rowIndex, snapshot);
+            }
+
+            for (int column = 0; column < HISTORICAL_HEADER.length; column++) {
+                sheet.autoSizeColumn(column);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to generate historical Excel report", e);
+        }
+    }
+
+    private static int writeSnapshotRow(XSSFSheet sheet, int rowIndex, PortfolioSnapshot snapshot) {
+        Row row = sheet.createRow(rowIndex);
+        row.createCell(0).setCellValue(snapshot.snapshotDate().toString());
+        row.createCell(1).setCellValue(snapshot.totalValue().currency());
+        row.createCell(2).setCellValue(snapshot.totalValue().amount().doubleValue());
+        row.createCell(3).setCellValue(snapshot.totalInvestment().amount().doubleValue());
+        row.createCell(4).setCellValue(snapshot.totalPnl().amount().doubleValue());
+        return rowIndex + 1;
+    }
+
+    private static int writeDividendRow(XSSFSheet sheet, int rowIndex, DividendReportRow reportRow) {
+        Row row = sheet.createRow(rowIndex);
+        row.createCell(0).setCellValue(reportRow.symbol());
+        row.createCell(1).setCellValue(reportRow.securityName());
+        row.createCell(2).setCellValue(reportRow.amount().amount().doubleValue());
+        row.createCell(3).setCellValue(reportRow.amount().currency());
+        row.createCell(4).setCellValue(reportRow.paymentDate().toString());
+        return rowIndex + 1;
+    }
+
+    private static void writeDividendTotalRow(XSSFSheet sheet, int rowIndex, String currency, BigDecimal total) {
+        Row row = sheet.createRow(rowIndex);
+        row.createCell(0).setCellValue(currency);
+        row.createCell(1).setCellValue(total.doubleValue());
     }
 
     private static int writeTitleRow(XSSFSheet sheet, int rowIndex, CellStyle style, String text) {

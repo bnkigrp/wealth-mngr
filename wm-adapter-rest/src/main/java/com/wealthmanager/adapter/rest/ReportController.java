@@ -1,5 +1,7 @@
 package com.wealthmanager.adapter.rest;
 
+import com.wealthmanager.application.GenerateDividendReportUseCase;
+import com.wealthmanager.application.GenerateHistoricalReportUseCase;
 import com.wealthmanager.application.GeneratePortfolioReportUseCase;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -16,15 +18,37 @@ public class ReportController {
             MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
     private final GeneratePortfolioReportUseCase generatePortfolioReportUseCase;
+    private final GenerateDividendReportUseCase generateDividendReportUseCase;
+    private final GenerateHistoricalReportUseCase generateHistoricalReportUseCase;
 
-    public ReportController(GeneratePortfolioReportUseCase generatePortfolioReportUseCase) {
+    public ReportController(
+            GeneratePortfolioReportUseCase generatePortfolioReportUseCase,
+            GenerateDividendReportUseCase generateDividendReportUseCase,
+            GenerateHistoricalReportUseCase generateHistoricalReportUseCase) {
         this.generatePortfolioReportUseCase = generatePortfolioReportUseCase;
+        this.generateDividendReportUseCase = generateDividendReportUseCase;
+        this.generateHistoricalReportUseCase = generateHistoricalReportUseCase;
     }
 
     @GetMapping("/api/v1/portfolios/{portfolioId}/reports/excel")
     public ResponseEntity<byte[]> getExcelReport(@PathVariable Long portfolioId) {
         byte[] report = generatePortfolioReportUseCase.generateExcelReport(portfolioId);
-        String filename = "portfolio-" + portfolioId + "-report.xlsx";
+        return excelFileResponse(report, "portfolio-" + portfolioId + "-report.xlsx");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/reports/dividends/excel")
+    public ResponseEntity<byte[]> getDividendExcelReport(@PathVariable Long portfolioId) {
+        byte[] report = generateDividendReportUseCase.generateExcelReport(portfolioId);
+        return excelFileResponse(report, "portfolio-" + portfolioId + "-dividends.xlsx");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/reports/historical/excel")
+    public ResponseEntity<byte[]> getHistoricalExcelReport(@PathVariable Long portfolioId) {
+        byte[] report = generateHistoricalReportUseCase.generateExcelReport(portfolioId);
+        return excelFileResponse(report, "portfolio-" + portfolioId + "-historical.xlsx");
+    }
+
+    private static ResponseEntity<byte[]> excelFileResponse(byte[] report, String filename) {
         return ResponseEntity.ok()
                 .contentType(XLSX_MEDIA_TYPE)
                 .header(

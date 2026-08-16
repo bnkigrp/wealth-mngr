@@ -8,6 +8,8 @@ import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.CalculateDividendTotalsUseCase;
 import com.wealthmanager.application.CalculateXirrUseCase;
 import com.wealthmanager.application.DividendService;
+import com.wealthmanager.application.GenerateDividendReportUseCase;
+import com.wealthmanager.application.GenerateHistoricalReportUseCase;
 import com.wealthmanager.application.GeneratePortfolioReportUseCase;
 import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.GetBrokerProfileUseCase;
@@ -155,6 +157,19 @@ public class ApplicationServiceConfiguration {
     }
 
     @Bean
+    public GenerateDividendReportUseCase generateDividendReportUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            SecurityRepositoryPort securityRepositoryPort,
+            DividendService dividendService,
+            CalculateDividendTotalsUseCase calculateDividendTotalsUseCase,
+            PortfolioReportPort portfolioReportPort,
+            Clock clock) {
+        return new GenerateDividendReportUseCase(
+                portfolioRepositoryPort, securityRepositoryPort, dividendService, calculateDividendTotalsUseCase,
+                portfolioReportPort, clock);
+    }
+
+    @Bean
     public RecordPortfolioSnapshotUseCase recordPortfolioSnapshotUseCase(
             GetPortfolioSummaryUseCase getPortfolioSummaryUseCase,
             PortfolioSnapshotRepositoryPort portfolioSnapshotRepositoryPort,
@@ -172,6 +187,16 @@ public class ApplicationServiceConfiguration {
     @Bean
     public CalculateCagrUseCase calculateCagrUseCase(GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase) {
         return new CalculateCagrUseCase(getPortfolioSnapshotsUseCase);
+    }
+
+    @Bean
+    public GenerateHistoricalReportUseCase generateHistoricalReportUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase,
+            PortfolioReportPort portfolioReportPort,
+            Clock clock) {
+        return new GenerateHistoricalReportUseCase(
+                portfolioRepositoryPort, getPortfolioSnapshotsUseCase, portfolioReportPort, clock);
     }
 
     @Bean
