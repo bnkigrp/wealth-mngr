@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.BrokerAccount;
 import com.wealthmanager.domain.BrokerAccountStatus;
 import com.wealthmanager.domain.BrokerName;
@@ -133,7 +134,7 @@ class SyncTradesUseCaseTest {
                 TRADED_AT);
         when(brokerPort.fetchTrades("access-token")).thenReturn(List.of(brokerTrade));
 
-        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", NOW, NOW);
+        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", AssetClass.EQUITY, NOW, NOW);
         when(securityRepositoryPort.findByExchangeAndSymbol(Exchange.NSE, "INFY")).thenReturn(Optional.of(security));
 
         Order knownOrder = new Order(
@@ -164,7 +165,7 @@ class SyncTradesUseCaseTest {
                 TRADED_AT);
         when(brokerPort.fetchTrades("access-token")).thenReturn(List.of(brokerTrade));
 
-        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", NOW, NOW);
+        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", AssetClass.EQUITY, NOW, NOW);
         when(securityRepositoryPort.findByExchangeAndSymbol(Exchange.NSE, "INFY")).thenReturn(Optional.of(security));
         when(orderRepositoryPort.findByBrokerOrderId("unknown-order")).thenReturn(Optional.empty());
         when(tradeRepositoryPort.findByBrokerTradeId("trade-1")).thenReturn(Optional.empty());

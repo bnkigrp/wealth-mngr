@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.Dividend;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Money;
@@ -54,7 +55,7 @@ class DividendServiceTest {
     void shouldAddDividendWhenPortfolioAndSecurityExist() {
         when(portfolioRepositoryPort.findById(10L)).thenReturn(Optional.of(new Portfolio(10L, 1L, "Retirement", NOW, NOW)));
         when(securityRepositoryPort.findById(20L))
-                .thenReturn(Optional.of(new Security(20L, "US0000000001", "TCS", Exchange.NSE, "Tata", NOW, NOW)));
+                .thenReturn(Optional.of(new Security(20L, "US0000000001", "TCS", Exchange.NSE, "Tata", AssetClass.EQUITY, NOW, NOW)));
         Money amount = new Money(new BigDecimal("25.50"), "USD");
         Dividend expected = new Dividend(30L, 10L, 20L, amount, LocalDate.parse("2026-01-15"), NOW, NOW);
         when(dividendRepositoryPort.save(any())).thenReturn(expected);

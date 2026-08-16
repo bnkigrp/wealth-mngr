@@ -2,6 +2,7 @@ package com.wealthmanager.adapter.postgres;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Security;
 import java.time.Instant;
@@ -19,7 +20,7 @@ class SecurityRepositoryAdapterTest extends AbstractPostgresAdapterTest {
 
     @Test
     void shouldSaveAndFindById() {
-        Security security = new Security(null, uniqueIsin(), "TCS", Exchange.NSE, "Tata Consultancy", NOW, NOW);
+        Security security = new Security(null, uniqueIsin(), "TCS", Exchange.NSE, "Tata Consultancy", AssetClass.EQUITY, NOW, NOW);
 
         Security saved = adapter.save(security);
 
@@ -30,7 +31,7 @@ class SecurityRepositoryAdapterTest extends AbstractPostgresAdapterTest {
     @Test
     void shouldFindByIsin() {
         String isin = uniqueIsin();
-        Security saved = adapter.save(new Security(null, isin, "INFY", Exchange.NSE, "Infosys", NOW, NOW));
+        Security saved = adapter.save(new Security(null, isin, "INFY", Exchange.NSE, "Infosys", AssetClass.EQUITY, NOW, NOW));
 
         Optional<Security> found = adapter.findByIsin(isin);
 
@@ -40,7 +41,7 @@ class SecurityRepositoryAdapterTest extends AbstractPostgresAdapterTest {
     @Test
     void shouldFindByExchangeAndSymbol() {
         String symbol = uniqueSymbol();
-        Security saved = adapter.save(new Security(null, uniqueIsin(), symbol, Exchange.NSE, "Wipro", NOW, NOW));
+        Security saved = adapter.save(new Security(null, uniqueIsin(), symbol, Exchange.NSE, "Wipro", AssetClass.EQUITY, NOW, NOW));
 
         Optional<Security> found = adapter.findByExchangeAndSymbol(Exchange.NSE, symbol);
 

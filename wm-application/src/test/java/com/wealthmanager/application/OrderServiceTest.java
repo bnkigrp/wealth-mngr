@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Money;
 import com.wealthmanager.domain.Order;
@@ -56,7 +57,7 @@ class OrderServiceTest {
     void shouldAddOrderWhenPortfolioAndSecurityExist() {
         when(portfolioRepositoryPort.findById(10L)).thenReturn(Optional.of(new Portfolio(10L, 1L, "Retirement", NOW, NOW)));
         when(securityRepositoryPort.findById(20L))
-                .thenReturn(Optional.of(new Security(20L, "US0000000001", "TCS", Exchange.NSE, "Tata", NOW, NOW)));
+                .thenReturn(Optional.of(new Security(20L, "US0000000001", "TCS", Exchange.NSE, "Tata", AssetClass.EQUITY, NOW, NOW)));
         Money price = new Money(new BigDecimal("100"), "USD");
         Order expected = new Order(
                 30L, 10L, 20L, "order-1", TransactionType.BUY, OrderType.LIMIT, BigDecimal.TEN, price,

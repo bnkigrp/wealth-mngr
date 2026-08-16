@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.BrokerAccount;
 import com.wealthmanager.domain.BrokerAccountStatus;
 import com.wealthmanager.domain.BrokerHolding;
@@ -110,8 +111,8 @@ class SyncHoldingsUseCaseTest {
         when(brokerPort.fetchHoldings("access-token")).thenReturn(List.of(brokerHolding));
         when(holdingRepositoryPort.findByPortfolioId(10L)).thenReturn(List.of());
 
-        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "INFY", NOW, NOW);
-        when(securityService.getOrCreateSecurity("INE009A01021", "INFY", Exchange.NSE, "INFY")).thenReturn(security);
+        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "INFY", AssetClass.EQUITY, NOW, NOW);
+        when(securityService.getOrCreateSecurity("INE009A01021", "INFY", Exchange.NSE, "INFY", AssetClass.EQUITY)).thenReturn(security);
 
         Holding saved = new Holding(40L, 10L, 30L, new BigDecimal("10"), price, price, NOW, NOW);
         when(holdingRepositoryPort.save(any())).thenReturn(saved);
@@ -138,8 +139,8 @@ class SyncHoldingsUseCaseTest {
         Holding existingHolding = new Holding(40L, 10L, 30L, new BigDecimal("10"), oldPrice, oldPrice, earlier, earlier);
         when(holdingRepositoryPort.findByPortfolioId(10L)).thenReturn(List.of(existingHolding));
 
-        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "INFY", NOW, NOW);
-        when(securityService.getOrCreateSecurity("INE009A01021", "INFY", Exchange.NSE, "INFY")).thenReturn(security);
+        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "INFY", AssetClass.EQUITY, NOW, NOW);
+        when(securityService.getOrCreateSecurity("INE009A01021", "INFY", Exchange.NSE, "INFY", AssetClass.EQUITY)).thenReturn(security);
 
         Holding updated = new Holding(40L, 10L, 30L, new BigDecimal("15"), newPrice, newPrice, earlier, NOW);
         when(holdingRepositoryPort.save(updated)).thenReturn(updated);

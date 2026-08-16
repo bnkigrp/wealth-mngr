@@ -8,6 +8,7 @@ public record Security(
         String symbol,
         Exchange exchange,
         String name,
+        AssetClass assetClass,
         Instant createdAt,
         Instant updatedAt) {
 }

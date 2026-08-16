@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.BrokerAccount;
 import com.wealthmanager.domain.BrokerAccountStatus;
 import com.wealthmanager.domain.BrokerName;
@@ -127,7 +128,7 @@ class SyncOrdersUseCaseTest {
                 OrderStatus.OPEN, PLACED_AT);
         when(brokerPort.fetchOrders("access-token")).thenReturn(List.of(brokerOrder));
 
-        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", NOW, NOW);
+        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", AssetClass.EQUITY, NOW, NOW);
         when(securityRepositoryPort.findByExchangeAndSymbol(Exchange.NSE, "INFY")).thenReturn(Optional.of(security));
         when(orderRepositoryPort.findByBrokerOrderId("order-1")).thenReturn(Optional.empty());
 
@@ -154,7 +155,7 @@ class SyncOrdersUseCaseTest {
                 OrderStatus.COMPLETE, PLACED_AT);
         when(brokerPort.fetchOrders("access-token")).thenReturn(List.of(brokerOrder));
 
-        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", NOW, NOW);
+        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", AssetClass.EQUITY, NOW, NOW);
         when(securityRepositoryPort.findByExchangeAndSymbol(Exchange.NSE, "INFY")).thenReturn(Optional.of(security));
 
         Instant earlier = Instant.parse("2026-01-01T00:00:00Z");

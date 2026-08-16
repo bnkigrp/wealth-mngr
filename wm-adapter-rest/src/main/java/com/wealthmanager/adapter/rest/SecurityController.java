@@ -30,7 +30,7 @@ public class SecurityController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<SecurityDto> createSecurity(@Valid @RequestBody CreateSecurityRequest request) {
         Security security = securityService.createSecurity(
-                request.isin(), request.symbol(), request.exchange(), request.name());
+                request.isin(), request.symbol(), request.exchange(), request.name(), request.assetClass());
         return ApiResponse.success(securityDtoMapper.toDto(security), "Security created successfully.");
     }
 

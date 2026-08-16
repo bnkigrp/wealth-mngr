@@ -11,6 +11,7 @@ import com.wealthmanager.adapter.rest.mapper.SecurityDtoMapperImpl;
 import com.wealthmanager.application.SecurityService;
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Security;
 import java.time.Instant;
@@ -35,14 +36,14 @@ class SecurityControllerTest {
 
     @Test
     void shouldCreateSecurity() throws Exception {
-        when(securityService.createSecurity("US0000000001", "TCS", Exchange.NSE, "Tata Consultancy"))
-                .thenReturn(new Security(1L, "US0000000001", "TCS", Exchange.NSE, "Tata Consultancy", NOW, NOW));
+        when(securityService.createSecurity("US0000000001", "TCS", Exchange.NSE, "Tata Consultancy", AssetClass.EQUITY))
+                .thenReturn(new Security(1L, "US0000000001", "TCS", Exchange.NSE, "Tata Consultancy", AssetClass.EQUITY, NOW, NOW));
 
         mockMvc.perform(post("/api/v1/securities")
                         .contentType("application/json")
                         .content(
                                 "{\"isin\":\"US0000000001\",\"symbol\":\"TCS\",\"exchange\":\"NSE\","
-                                        + "\"name\":\"Tata Consultancy\"}"))
+                                        + "\"name\":\"Tata Consultancy\",\"assetClass\":\"EQUITY\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.isin").value("US0000000001"));
     }
@@ -53,21 +54,21 @@ class SecurityControllerTest {
                         .contentType("application/json")
                         .content(
                                 "{\"isin\":\"TOO-SHORT\",\"symbol\":\"TCS\",\"exchange\":\"NSE\","
-                                        + "\"name\":\"Tata Consultancy\"}"))
+                                        + "\"name\":\"Tata Consultancy\",\"assetClass\":\"EQUITY\"}"))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.errorCode").value("WM-422"));
     }
 
     @Test
     void shouldReturnConflictWhenIsinAlreadyTaken() throws Exception {
-        when(securityService.createSecurity("US0000000001", "TCS", Exchange.NSE, "Tata Consultancy"))
+        when(securityService.createSecurity("US0000000001", "TCS", Exchange.NSE, "Tata Consultancy", AssetClass.EQUITY))
                 .thenThrow(new ConflictException("Security already exists with ISIN: US0000000001"));
 
         mockMvc.perform(post("/api/v1/securities")
                         .contentType("application/json")
                         .content(
                                 "{\"isin\":\"US0000000001\",\"symbol\":\"TCS\",\"exchange\":\"NSE\","
-                                        + "\"name\":\"Tata Consultancy\"}"))
+                                        + "\"name\":\"Tata Consultancy\",\"assetClass\":\"EQUITY\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode").value("WM-409"));
     }
@@ -75,7 +76,7 @@ class SecurityControllerTest {
     @Test
     void shouldGetSecurityByIsin() throws Exception {
         when(securityService.getSecurityByIsin("US0000000001"))
-                .thenReturn(new Security(1L, "US0000000001", "TCS", Exchange.NSE, "Tata Consultancy", NOW, NOW));
+                .thenReturn(new Security(1L, "US0000000001", "TCS", Exchange.NSE, "Tata Consultancy", AssetClass.EQUITY, NOW, NOW));
 
         mockMvc.perform(get("/api/v1/securities").param("isin", "US0000000001"))
                 .andExpect(status().isOk())

@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
+import com.wealthmanager.adapter.rest.mapper.AssetClassAllocationDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.CagrResultDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.HoldingGainLossDtoMapperImpl;
@@ -22,6 +23,7 @@ import com.wealthmanager.adapter.rest.mapper.PortfolioSummaryDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.TradeDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.XirrResultDtoMapperImpl;
+import com.wealthmanager.application.CalculateAssetAllocationUseCase;
 import com.wealthmanager.application.CalculateCagrUseCase;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
@@ -35,6 +37,8 @@ import com.wealthmanager.application.SyncPortfolioUseCase;
 import com.wealthmanager.application.SyncPositionsUseCase;
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
+import com.wealthmanager.domain.AssetClassAllocation;
 import com.wealthmanager.domain.CagrResult;
 import com.wealthmanager.domain.CurrencySummary;
 import com.wealthmanager.domain.Holding;
@@ -73,6 +77,7 @@ import org.springframework.test.web.servlet.MockMvc;
     PortfolioSnapshotDtoMapperImpl.class,
     CagrResultDtoMapperImpl.class,
     XirrResultDtoMapperImpl.class,
+    AssetClassAllocationDtoMapperImpl.class,
     PositionDtoMapperImpl.class,
     OrderDtoMapperImpl.class,
     TradeDtoMapperImpl.class,
@@ -108,6 +113,9 @@ class PortfolioControllerTest {
 
     @MockitoBean
     private CalculateXirrUseCase calculateXirrUseCase;
+
+    @MockitoBean
+    private CalculateAssetAllocationUseCase calculateAssetAllocationUseCase;
 
     @MockitoBean
     private SyncHoldingsUseCase syncHoldingsUseCase;
@@ -378,6 +386,29 @@ class PortfolioControllerTest {
         mockMvc.perform(get("/api/v1/portfolios/10/xirr"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode").value("WM-409"));
+    }
+
+    @Test
+    void shouldCalculateAssetAllocation() throws Exception {
+        AssetClassAllocation allocation = new AssetClassAllocation(
+                AssetClass.EQUITY, "USD", new BigDecimal("1000"), new BigDecimal("100.00"));
+        when(calculateAssetAllocationUseCase.calculateAssetAllocation(10L)).thenReturn(List.of(allocation));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/asset-allocation"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].assetClass").value("EQUITY"))
+                .andExpect(jsonPath("$.data[0].percentOfCurrency").value(100.00));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenCalculatingAssetAllocationForMissingPortfolio() throws Exception {
+        when(calculateAssetAllocationUseCase.calculateAssetAllocation(10L))
+                .thenThrow(new NotFoundException("Portfolio not found: 10"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/asset-allocation"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }
 
     @Test

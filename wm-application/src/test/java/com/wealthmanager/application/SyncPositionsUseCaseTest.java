@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.BrokerAccount;
 import com.wealthmanager.domain.BrokerAccountStatus;
 import com.wealthmanager.domain.BrokerName;
@@ -124,7 +125,7 @@ class SyncPositionsUseCaseTest {
         when(brokerPort.fetchPositions("access-token")).thenReturn(List.of(brokerPosition));
         when(positionRepositoryPort.findByPortfolioId(10L)).thenReturn(List.of());
 
-        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", NOW, NOW);
+        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", AssetClass.EQUITY, NOW, NOW);
         when(securityRepositoryPort.findByExchangeAndSymbol(Exchange.NSE, "INFY")).thenReturn(Optional.of(security));
 
         Position saved = new Position(40L, 10L, 30L, PositionType.NET, new BigDecimal("10"), price, price, NOW, NOW);
@@ -153,7 +154,7 @@ class SyncPositionsUseCaseTest {
                 new Position(40L, 10L, 30L, PositionType.NET, new BigDecimal("10"), oldPrice, oldPrice, earlier, earlier);
         when(positionRepositoryPort.findByPortfolioId(10L)).thenReturn(List.of(existingPosition));
 
-        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", NOW, NOW);
+        Security security = new Security(30L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", AssetClass.EQUITY, NOW, NOW);
         when(securityRepositoryPort.findByExchangeAndSymbol(Exchange.NSE, "INFY")).thenReturn(Optional.of(security));
 
         Position updated =

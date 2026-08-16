@@ -3,6 +3,7 @@ package com.wealthmanager.adapter.postgres;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration.builder;
 
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.Money;
@@ -93,6 +94,6 @@ class HoldingRepositoryAdapterTest extends AbstractPostgresAdapterTest {
 
     private Long createSecurity() {
         String isin = "IN" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
-        return securityAdapter.save(new Security(null, isin, "SYM" + isin.substring(2, 8), Exchange.NSE, "Test Security", NOW, NOW)).id();
+        return securityAdapter.save(new Security(null, isin, "SYM" + isin.substring(2, 8), Exchange.NSE, "Test Security", AssetClass.EQUITY, NOW, NOW)).id();
     }
 }

@@ -2,6 +2,7 @@ package com.wealthmanager.application;
 
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Security;
 import com.wealthmanager.ports.SecurityRepositoryPort;
@@ -18,13 +19,13 @@ public class SecurityService {
         this.clock = clock;
     }
 
-    public Security createSecurity(String isin, String symbol, Exchange exchange, String name) {
+    public Security createSecurity(String isin, String symbol, Exchange exchange, String name, AssetClass assetClass) {
         if (securityRepositoryPort.findByIsin(isin).isPresent()) {
             throw new ConflictException("Security already exists with ISIN: " + isin);
         }
 
         Instant now = clock.instant();
-        return securityRepositoryPort.save(new Security(null, isin, symbol, exchange, name, now, now));
+        return securityRepositoryPort.save(new Security(null, isin, symbol, exchange, name, assetClass, now, now));
     }
 
     public Security getSecurityByIsin(String isin) {
@@ -33,10 +34,10 @@ public class SecurityService {
                 .orElseThrow(() -> new NotFoundException("Security not found: " + isin));
     }
 
-    public Security getOrCreateSecurity(String isin, String symbol, Exchange exchange, String name) {
+    public Security getOrCreateSecurity(String isin, String symbol, Exchange exchange, String name, AssetClass assetClass) {
         return securityRepositoryPort.findByIsin(isin).orElseGet(() -> {
             Instant now = clock.instant();
-            return securityRepositoryPort.save(new Security(null, isin, symbol, exchange, name, now, now));
+            return securityRepositoryPort.save(new Security(null, isin, symbol, exchange, name, assetClass, now, now));
         });
     }
 }

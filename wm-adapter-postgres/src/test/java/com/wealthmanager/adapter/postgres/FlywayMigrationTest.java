@@ -26,7 +26,7 @@ class FlywayMigrationTest {
                 .load();
 
         int applied = flyway.migrate().migrationsExecuted;
-        assertThat(applied).isEqualTo(3);
+        assertThat(applied).isEqualTo(4);
 
         List<String> tables = new ArrayList<>();
         try (Connection connection = flyway.getConfiguration().getDataSource().getConnection();

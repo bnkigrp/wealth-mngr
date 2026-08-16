@@ -2,6 +2,7 @@ package com.wealthmanager.application;
 
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.BrokerAccount;
 import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.Holding;
@@ -63,7 +64,8 @@ public class SyncHoldingsUseCase {
                     brokerHolding.isin(),
                     brokerHolding.tradingSymbol(),
                     brokerHolding.exchange(),
-                    brokerHolding.tradingSymbol());
+                    brokerHolding.tradingSymbol(),
+                    AssetClass.EQUITY);
             Holding existing = existingBySecurityId.get(security.id());
             Holding toSave = existing == null
                     ? new Holding(

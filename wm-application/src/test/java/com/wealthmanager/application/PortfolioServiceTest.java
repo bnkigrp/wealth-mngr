@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.Money;
 import com.wealthmanager.domain.Portfolio;
@@ -94,7 +95,7 @@ class PortfolioServiceTest {
     void shouldAddHoldingWhenPortfolioAndSecurityExist() {
         when(portfolioRepositoryPort.findById(10L)).thenReturn(Optional.of(new Portfolio(10L, 1L, "Retirement", NOW, NOW)));
         when(securityRepositoryPort.findById(20L))
-                .thenReturn(Optional.of(new Security(20L, "US0000000001", "TCS", com.wealthmanager.domain.Exchange.NSE, "Tata", NOW, NOW)));
+                .thenReturn(Optional.of(new Security(20L, "US0000000001", "TCS", com.wealthmanager.domain.Exchange.NSE, "Tata", AssetClass.EQUITY, NOW, NOW)));
         Money averagePrice = new Money(new BigDecimal("100"), "USD");
         Money lastPrice = new Money(new BigDecimal("110"), "USD");
         Holding expected = new Holding(30L, 10L, 20L, BigDecimal.TEN, averagePrice, lastPrice, NOW, NOW);
@@ -132,7 +133,7 @@ class PortfolioServiceTest {
     void shouldAddPositionWhenPortfolioAndSecurityExist() {
         when(portfolioRepositoryPort.findById(10L)).thenReturn(Optional.of(new Portfolio(10L, 1L, "Retirement", NOW, NOW)));
         when(securityRepositoryPort.findById(20L))
-                .thenReturn(Optional.of(new Security(20L, "US0000000001", "TCS", com.wealthmanager.domain.Exchange.NSE, "Tata", NOW, NOW)));
+                .thenReturn(Optional.of(new Security(20L, "US0000000001", "TCS", com.wealthmanager.domain.Exchange.NSE, "Tata", AssetClass.EQUITY, NOW, NOW)));
         Money averagePrice = new Money(new BigDecimal("100"), "USD");
         Money lastPrice = new Money(new BigDecimal("110"), "USD");
         Position expected =

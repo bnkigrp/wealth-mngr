@@ -1,5 +1,6 @@
 package com.wealthmanager.adapter.postgres.entity;
 
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.Exchange;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -32,6 +33,10 @@ public class SecurityEntity {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "asset_class", nullable = false)
+    private AssetClass assetClass;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -42,12 +47,20 @@ public class SecurityEntity {
     }
 
     public SecurityEntity(
-            Long id, String isin, String symbol, Exchange exchange, String name, Instant createdAt, Instant updatedAt) {
+            Long id,
+            String isin,
+            String symbol,
+            Exchange exchange,
+            String name,
+            AssetClass assetClass,
+            Instant createdAt,
+            Instant updatedAt) {
         this.id = id;
         this.isin = isin;
         this.symbol = symbol;
         this.exchange = exchange;
         this.name = name;
+        this.assetClass = assetClass;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -70,6 +83,10 @@ public class SecurityEntity {
 
     public String getName() {
         return name;
+    }
+
+    public AssetClass getAssetClass() {
+        return assetClass;
     }
 
     public Instant getCreatedAt() {

@@ -1,0 +1,5 @@
+ALTER TABLE security
+    ADD COLUMN asset_class VARCHAR(20) NOT NULL DEFAULT 'EQUITY';
+
+ALTER TABLE security
+    ALTER COLUMN asset_class DROP DEFAULT;
