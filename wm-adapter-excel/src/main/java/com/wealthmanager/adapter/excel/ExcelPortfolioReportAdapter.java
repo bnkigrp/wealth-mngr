@@ -1,5 +1,7 @@
 package com.wealthmanager.adapter.excel;
 
+import com.wealthmanager.domain.CapitalGain;
+import com.wealthmanager.domain.CapitalGainsReportData;
 import com.wealthmanager.domain.CurrencySummary;
 import com.wealthmanager.domain.DividendReportData;
 import com.wealthmanager.domain.DividendReportRow;
@@ -45,6 +47,12 @@ public class ExcelPortfolioReportAdapter implements PortfolioReportPort {
     private static final String[] HISTORICAL_HEADER = {
         "Date", "Currency", "Total Value", "Total Investment", "Total P&L"
     };
+
+    private static final String[] CAPITAL_GAINS_HEADER = {
+        "Symbol", "Name", "Quantity", "Proceeds", "Cost Basis", "Realized Gain", "Currency", "Traded At"
+    };
+
+    private static final String[] CAPITAL_GAINS_TOTALS_HEADER = {"Currency", "Total Realized Gain"};
 
     @Override
     public byte[] generatePortfolioSummaryReport(PortfolioReportData data) {
@@ -145,6 +153,55 @@ public class ExcelPortfolioReportAdapter implements PortfolioReportPort {
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to generate historical Excel report", e);
         }
+    }
+
+    @Override
+    public byte[] generateCapitalGainsReport(CapitalGainsReportData data) {
+        try (XSSFWorkbook workbook = new XSSFWorkbook()) {
+            XSSFSheet sheet = workbook.createSheet("Capital Gains Report");
+            CellStyle titleStyle = titleStyle(workbook);
+            CellStyle headerStyle = headerStyle(workbook);
+
+            int rowIndex = 0;
+            rowIndex = writeTitleRow(sheet, rowIndex, titleStyle, "Capital Gains Report: " + data.portfolioName());
+            rowIndex = writeTitleRow(sheet, rowIndex, null, "Generated: " + TIMESTAMP_FORMAT.format(data.generatedAt()));
+            rowIndex++;
+
+            rowIndex = writeHeaderRow(sheet, rowIndex, headerStyle, CAPITAL_GAINS_HEADER);
+            for (CapitalGain capitalGain : data.capitalGains()) {
+                rowIndex = writeCapitalGainRow(sheet, rowIndex, capitalGain);
+            }
+            rowIndex++;
+
+            rowIndex = writeHeaderRow(sheet, rowIndex, headerStyle, CAPITAL_GAINS_TOTALS_HEADER);
+            for (Map.Entry<String, BigDecimal> entry : data.totalsByCurrency().entrySet()) {
+                writeDividendTotalRow(sheet, rowIndex, entry.getKey(), entry.getValue());
+                rowIndex++;
+            }
+
+            for (int column = 0; column < CAPITAL_GAINS_HEADER.length; column++) {
+                sheet.autoSizeColumn(column);
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to generate capital gains Excel report", e);
+        }
+    }
+
+    private static int writeCapitalGainRow(XSSFSheet sheet, int rowIndex, CapitalGain capitalGain) {
+        Row row = sheet.createRow(rowIndex);
+        row.createCell(0).setCellValue(capitalGain.symbol());
+        row.createCell(1).setCellValue(capitalGain.securityName());
+        row.createCell(2).setCellValue(capitalGain.quantity().doubleValue());
+        row.createCell(3).setCellValue(capitalGain.proceeds().amount().doubleValue());
+        row.createCell(4).setCellValue(capitalGain.costBasis().amount().doubleValue());
+        row.createCell(5).setCellValue(capitalGain.realizedGain().amount().doubleValue());
+        row.createCell(6).setCellValue(capitalGain.realizedGain().currency());
+        row.createCell(7).setCellValue(TIMESTAMP_FORMAT.format(capitalGain.tradedAt()));
+        return rowIndex + 1;
     }
 
     private static int writeSnapshotRow(XSSFSheet sheet, int rowIndex, PortfolioSnapshot snapshot) {

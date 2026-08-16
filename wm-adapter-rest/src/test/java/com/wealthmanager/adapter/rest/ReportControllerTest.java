@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
+import com.wealthmanager.application.GenerateCapitalGainsReportUseCase;
 import com.wealthmanager.application.GenerateDividendReportUseCase;
 import com.wealthmanager.application.GenerateHistoricalReportUseCase;
 import com.wealthmanager.application.GeneratePortfolioReportUseCase;
@@ -33,6 +34,9 @@ class ReportControllerTest {
 
     @MockitoBean
     private GenerateHistoricalReportUseCase generateHistoricalReportUseCase;
+
+    @MockitoBean
+    private GenerateCapitalGainsReportUseCase generateCapitalGainsReportUseCase;
 
     @Test
     void shouldReturnExcelReportBytes() throws Exception {
@@ -98,6 +102,29 @@ class ReportControllerTest {
                 .thenThrow(new NotFoundException("Portfolio not found: 10"));
 
         mockMvc.perform(get("/api/v1/portfolios/10/reports/historical/excel"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldReturnCapitalGainsExcelReportBytes() throws Exception {
+        byte[] reportBytes = {13, 14, 15, 16};
+        when(generateCapitalGainsReportUseCase.generateExcelReport(10L)).thenReturn(reportBytes);
+
+        mockMvc.perform(get("/api/v1/portfolios/10/reports/capital-gains/excel"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(
+                        "Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .andExpect(header().string(
+                        "Content-Disposition", "attachment; filename=\"portfolio-10-capital-gains.xlsx\""));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenPortfolioMissingForCapitalGainsReport() throws Exception {
+        when(generateCapitalGainsReportUseCase.generateExcelReport(10L))
+                .thenThrow(new NotFoundException("Portfolio not found: 10"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/reports/capital-gains/excel"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }

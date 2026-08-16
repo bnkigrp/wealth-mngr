@@ -1,5 +1,6 @@
 package com.wealthmanager.adapter.rest;
 
+import com.wealthmanager.application.GenerateCapitalGainsReportUseCase;
 import com.wealthmanager.application.GenerateDividendReportUseCase;
 import com.wealthmanager.application.GenerateHistoricalReportUseCase;
 import com.wealthmanager.application.GeneratePortfolioReportUseCase;
@@ -20,14 +21,17 @@ public class ReportController {
     private final GeneratePortfolioReportUseCase generatePortfolioReportUseCase;
     private final GenerateDividendReportUseCase generateDividendReportUseCase;
     private final GenerateHistoricalReportUseCase generateHistoricalReportUseCase;
+    private final GenerateCapitalGainsReportUseCase generateCapitalGainsReportUseCase;
 
     public ReportController(
             GeneratePortfolioReportUseCase generatePortfolioReportUseCase,
             GenerateDividendReportUseCase generateDividendReportUseCase,
-            GenerateHistoricalReportUseCase generateHistoricalReportUseCase) {
+            GenerateHistoricalReportUseCase generateHistoricalReportUseCase,
+            GenerateCapitalGainsReportUseCase generateCapitalGainsReportUseCase) {
         this.generatePortfolioReportUseCase = generatePortfolioReportUseCase;
         this.generateDividendReportUseCase = generateDividendReportUseCase;
         this.generateHistoricalReportUseCase = generateHistoricalReportUseCase;
+        this.generateCapitalGainsReportUseCase = generateCapitalGainsReportUseCase;
     }
 
     @GetMapping("/api/v1/portfolios/{portfolioId}/reports/excel")
@@ -46,6 +50,12 @@ public class ReportController {
     public ResponseEntity<byte[]> getHistoricalExcelReport(@PathVariable Long portfolioId) {
         byte[] report = generateHistoricalReportUseCase.generateExcelReport(portfolioId);
         return excelFileResponse(report, "portfolio-" + portfolioId + "-historical.xlsx");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/reports/capital-gains/excel")
+    public ResponseEntity<byte[]> getCapitalGainsExcelReport(@PathVariable Long portfolioId) {
+        byte[] report = generateCapitalGainsReportUseCase.generateExcelReport(portfolioId);
+        return excelFileResponse(report, "portfolio-" + portfolioId + "-capital-gains.xlsx");
     }
 
     private static ResponseEntity<byte[]> excelFileResponse(byte[] report, String filename) {

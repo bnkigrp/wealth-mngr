@@ -5,6 +5,7 @@ import com.wealthmanager.adapter.rest.dto.AddPositionRequest;
 import com.wealthmanager.adapter.rest.dto.ApiResponse;
 import com.wealthmanager.adapter.rest.dto.AssetClassAllocationDto;
 import com.wealthmanager.adapter.rest.dto.CagrResultDto;
+import com.wealthmanager.adapter.rest.dto.CapitalGainDto;
 import com.wealthmanager.adapter.rest.dto.CreatePortfolioRequest;
 import com.wealthmanager.adapter.rest.dto.HoldingDto;
 import com.wealthmanager.adapter.rest.dto.HoldingGainLossDto;
@@ -16,6 +17,7 @@ import com.wealthmanager.adapter.rest.dto.PositionDto;
 import com.wealthmanager.adapter.rest.dto.XirrResultDto;
 import com.wealthmanager.adapter.rest.mapper.AssetClassAllocationDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.CagrResultDtoMapper;
+import com.wealthmanager.adapter.rest.mapper.CapitalGainDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.HoldingGainLossDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapper;
@@ -31,6 +33,7 @@ import com.wealthmanager.adapter.rest.dto.SyncPortfolioRequest;
 import com.wealthmanager.adapter.rest.dto.SyncPositionsRequest;
 import com.wealthmanager.application.CalculateAssetAllocationUseCase;
 import com.wealthmanager.application.CalculateCagrUseCase;
+import com.wealthmanager.application.CalculateCapitalGainsUseCase;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.CalculateXirrUseCase;
@@ -69,6 +72,7 @@ public class PortfolioController {
     private final CalculateCagrUseCase calculateCagrUseCase;
     private final CalculateXirrUseCase calculateXirrUseCase;
     private final CalculateAssetAllocationUseCase calculateAssetAllocationUseCase;
+    private final CalculateCapitalGainsUseCase calculateCapitalGainsUseCase;
     private final SyncHoldingsUseCase syncHoldingsUseCase;
     private final SyncPositionsUseCase syncPositionsUseCase;
     private final SyncPortfolioUseCase syncPortfolioUseCase;
@@ -80,6 +84,7 @@ public class PortfolioController {
     private final CagrResultDtoMapper cagrResultDtoMapper;
     private final XirrResultDtoMapper xirrResultDtoMapper;
     private final AssetClassAllocationDtoMapper assetClassAllocationDtoMapper;
+    private final CapitalGainDtoMapper capitalGainDtoMapper;
     private final PositionDtoMapper positionDtoMapper;
     private final OrderDtoMapper orderDtoMapper;
     private final TradeDtoMapper tradeDtoMapper;
@@ -95,6 +100,7 @@ public class PortfolioController {
             CalculateCagrUseCase calculateCagrUseCase,
             CalculateXirrUseCase calculateXirrUseCase,
             CalculateAssetAllocationUseCase calculateAssetAllocationUseCase,
+            CalculateCapitalGainsUseCase calculateCapitalGainsUseCase,
             SyncHoldingsUseCase syncHoldingsUseCase,
             SyncPositionsUseCase syncPositionsUseCase,
             SyncPortfolioUseCase syncPortfolioUseCase,
@@ -106,6 +112,7 @@ public class PortfolioController {
             CagrResultDtoMapper cagrResultDtoMapper,
             XirrResultDtoMapper xirrResultDtoMapper,
             AssetClassAllocationDtoMapper assetClassAllocationDtoMapper,
+            CapitalGainDtoMapper capitalGainDtoMapper,
             PositionDtoMapper positionDtoMapper,
             OrderDtoMapper orderDtoMapper,
             TradeDtoMapper tradeDtoMapper,
@@ -119,6 +126,7 @@ public class PortfolioController {
         this.calculateCagrUseCase = calculateCagrUseCase;
         this.calculateXirrUseCase = calculateXirrUseCase;
         this.calculateAssetAllocationUseCase = calculateAssetAllocationUseCase;
+        this.calculateCapitalGainsUseCase = calculateCapitalGainsUseCase;
         this.syncHoldingsUseCase = syncHoldingsUseCase;
         this.syncPositionsUseCase = syncPositionsUseCase;
         this.syncPortfolioUseCase = syncPortfolioUseCase;
@@ -130,6 +138,7 @@ public class PortfolioController {
         this.cagrResultDtoMapper = cagrResultDtoMapper;
         this.xirrResultDtoMapper = xirrResultDtoMapper;
         this.assetClassAllocationDtoMapper = assetClassAllocationDtoMapper;
+        this.capitalGainDtoMapper = capitalGainDtoMapper;
         this.positionDtoMapper = positionDtoMapper;
         this.orderDtoMapper = orderDtoMapper;
         this.tradeDtoMapper = tradeDtoMapper;
@@ -246,6 +255,14 @@ public class PortfolioController {
                 .map(assetClassAllocationDtoMapper::toDto)
                 .toList();
         return ApiResponse.success(allocation, "Asset allocation calculated successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/capital-gains")
+    public ApiResponse<List<CapitalGainDto>> calculateCapitalGains(@PathVariable Long portfolioId) {
+        List<CapitalGainDto> capitalGains = calculateCapitalGainsUseCase.calculateCapitalGains(portfolioId).stream()
+                .map(capitalGainDtoMapper::toDto)
+                .toList();
+        return ApiResponse.success(capitalGains, "Capital gains calculated successfully.");
     }
 
     @PostMapping("/api/v1/portfolios/{portfolioId}/holdings/sync")

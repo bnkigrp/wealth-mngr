@@ -3,11 +3,13 @@ package com.wealthmanager.bootstrap.config;
 import com.wealthmanager.application.BrokerAccountService;
 import com.wealthmanager.application.CalculateAssetAllocationUseCase;
 import com.wealthmanager.application.CalculateCagrUseCase;
+import com.wealthmanager.application.CalculateCapitalGainsUseCase;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.CalculateDividendTotalsUseCase;
 import com.wealthmanager.application.CalculateXirrUseCase;
 import com.wealthmanager.application.DividendService;
+import com.wealthmanager.application.GenerateCapitalGainsReportUseCase;
 import com.wealthmanager.application.GenerateDividendReportUseCase;
 import com.wealthmanager.application.GenerateHistoricalReportUseCase;
 import com.wealthmanager.application.GeneratePortfolioReportUseCase;
@@ -141,6 +143,24 @@ public class ApplicationServiceConfiguration {
     @Bean
     public GetPortfolioSummaryUseCase getPortfolioSummaryUseCase(CalculateGainLossUseCase calculateGainLossUseCase) {
         return new GetPortfolioSummaryUseCase(calculateGainLossUseCase);
+    }
+
+    @Bean
+    public CalculateCapitalGainsUseCase calculateCapitalGainsUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            TradeRepositoryPort tradeRepositoryPort,
+            SecurityRepositoryPort securityRepositoryPort) {
+        return new CalculateCapitalGainsUseCase(portfolioRepositoryPort, tradeRepositoryPort, securityRepositoryPort);
+    }
+
+    @Bean
+    public GenerateCapitalGainsReportUseCase generateCapitalGainsReportUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            CalculateCapitalGainsUseCase calculateCapitalGainsUseCase,
+            PortfolioReportPort portfolioReportPort,
+            Clock clock) {
+        return new GenerateCapitalGainsReportUseCase(
+                portfolioRepositoryPort, calculateCapitalGainsUseCase, portfolioReportPort, clock);
     }
 
     @Bean

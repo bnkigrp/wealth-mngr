@@ -2,6 +2,8 @@ package com.wealthmanager.adapter.excel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.wealthmanager.domain.CapitalGain;
+import com.wealthmanager.domain.CapitalGainsReportData;
 import com.wealthmanager.domain.CurrencySummary;
 import com.wealthmanager.domain.DividendReportData;
 import com.wealthmanager.domain.DividendReportRow;
@@ -180,6 +182,59 @@ class ExcelPortfolioReportAdapterTest {
             XSSFSheet sheet = workbook.getSheetAt(0);
             assertThat(sheet.getRow(0).getCell(0).getStringCellValue()).contains("Empty Portfolio");
             assertThat(sheet.getRow(3).getCell(0).getStringCellValue()).isEqualTo("Date");
+        }
+    }
+
+    @Test
+    void shouldGenerateCapitalGainsReportWithRowsAndTotals() throws IOException {
+        Instant tradedAt = Instant.parse("2026-01-15T09:00:00Z");
+        Money proceeds = new Money(new BigDecimal("1500"), "USD");
+        Money costBasis = new Money(new BigDecimal("1000"), "USD");
+        Money realizedGain = new Money(new BigDecimal("500"), "USD");
+        CapitalGain gain = new CapitalGain(30L, "INFY", "Infosys", BigDecimal.TEN, proceeds, costBasis, realizedGain, tradedAt);
+        CapitalGainsReportData data = new CapitalGainsReportData(
+                10L, "Retirement", NOW, List.of(gain), Map.of("USD", new BigDecimal("500")));
+
+        byte[] bytes = adapter.generateCapitalGainsReport(data);
+
+        assertThat(bytes).isNotEmpty();
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(bytes))) {
+            XSSFSheet sheet = workbook.getSheetAt(0);
+            assertThat(sheet.getSheetName()).isEqualTo("Capital Gains Report");
+            assertThat(sheet.getRow(0).getCell(0).getStringCellValue()).contains("Retirement");
+
+            Row headerRow = sheet.getRow(3);
+            assertThat(headerRow.getCell(0).getStringCellValue()).isEqualTo("Symbol");
+
+            Row gainRow = sheet.getRow(4);
+            assertThat(gainRow.getCell(0).getStringCellValue()).isEqualTo("INFY");
+            assertThat(gainRow.getCell(1).getStringCellValue()).isEqualTo("Infosys");
+            assertThat(gainRow.getCell(2).getNumericCellValue()).isEqualTo(10.0);
+            assertThat(gainRow.getCell(3).getNumericCellValue()).isEqualTo(1500.0);
+            assertThat(gainRow.getCell(4).getNumericCellValue()).isEqualTo(1000.0);
+            assertThat(gainRow.getCell(5).getNumericCellValue()).isEqualTo(500.0);
+            assertThat(gainRow.getCell(6).getStringCellValue()).isEqualTo("USD");
+
+            Row totalsHeaderRow = sheet.getRow(6);
+            assertThat(totalsHeaderRow.getCell(0).getStringCellValue()).isEqualTo("Currency");
+
+            Row totalsRow = sheet.getRow(7);
+            assertThat(totalsRow.getCell(0).getStringCellValue()).isEqualTo("USD");
+            assertThat(totalsRow.getCell(1).getNumericCellValue()).isEqualTo(500.0);
+        }
+    }
+
+    @Test
+    void shouldGenerateCapitalGainsReportWithNoGains() throws IOException {
+        CapitalGainsReportData data = new CapitalGainsReportData(10L, "Empty Portfolio", NOW, List.of(), Map.of());
+
+        byte[] bytes = adapter.generateCapitalGainsReport(data);
+
+        assertThat(bytes).isNotEmpty();
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(bytes))) {
+            XSSFSheet sheet = workbook.getSheetAt(0);
+            assertThat(sheet.getRow(0).getCell(0).getStringCellValue()).contains("Empty Portfolio");
+            assertThat(sheet.getRow(3).getCell(0).getStringCellValue()).isEqualTo("Symbol");
         }
     }
 }
