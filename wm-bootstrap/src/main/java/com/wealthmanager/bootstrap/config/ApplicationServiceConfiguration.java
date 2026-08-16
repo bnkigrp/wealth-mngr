@@ -1,8 +1,10 @@
 package com.wealthmanager.bootstrap.config;
 
 import com.wealthmanager.application.BrokerAccountService;
+import com.wealthmanager.application.CalculateCagrUseCase;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
+import com.wealthmanager.application.CalculateXirrUseCase;
 import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.GetBrokerProfileUseCase;
 import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
@@ -123,6 +125,19 @@ public class ApplicationServiceConfiguration {
             PortfolioRepositoryPort portfolioRepositoryPort,
             PortfolioSnapshotRepositoryPort portfolioSnapshotRepositoryPort) {
         return new GetPortfolioSnapshotsUseCase(portfolioRepositoryPort, portfolioSnapshotRepositoryPort);
+    }
+
+    @Bean
+    public CalculateCagrUseCase calculateCagrUseCase(GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase) {
+        return new CalculateCagrUseCase(getPortfolioSnapshotsUseCase);
+    }
+
+    @Bean
+    public CalculateXirrUseCase calculateXirrUseCase(
+            GetPortfolioSummaryUseCase getPortfolioSummaryUseCase,
+            TradeRepositoryPort tradeRepositoryPort,
+            Clock clock) {
+        return new CalculateXirrUseCase(getPortfolioSummaryUseCase, tradeRepositoryPort, clock);
     }
 
     @Bean

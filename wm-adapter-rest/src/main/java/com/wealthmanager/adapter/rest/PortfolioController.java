@@ -3,6 +3,7 @@ package com.wealthmanager.adapter.rest;
 import com.wealthmanager.adapter.rest.dto.AddHoldingRequest;
 import com.wealthmanager.adapter.rest.dto.AddPositionRequest;
 import com.wealthmanager.adapter.rest.dto.ApiResponse;
+import com.wealthmanager.adapter.rest.dto.CagrResultDto;
 import com.wealthmanager.adapter.rest.dto.CreatePortfolioRequest;
 import com.wealthmanager.adapter.rest.dto.HoldingDto;
 import com.wealthmanager.adapter.rest.dto.HoldingGainLossDto;
@@ -11,6 +12,8 @@ import com.wealthmanager.adapter.rest.dto.PortfolioSnapshotDto;
 import com.wealthmanager.adapter.rest.dto.PortfolioSummaryDto;
 import com.wealthmanager.adapter.rest.dto.PortfolioSyncResponseDto;
 import com.wealthmanager.adapter.rest.dto.PositionDto;
+import com.wealthmanager.adapter.rest.dto.XirrResultDto;
+import com.wealthmanager.adapter.rest.mapper.CagrResultDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.HoldingGainLossDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapper;
@@ -20,11 +23,14 @@ import com.wealthmanager.adapter.rest.mapper.PortfolioSnapshotDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PortfolioSummaryDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.TradeDtoMapper;
+import com.wealthmanager.adapter.rest.mapper.XirrResultDtoMapper;
 import com.wealthmanager.adapter.rest.dto.SyncHoldingsRequest;
 import com.wealthmanager.adapter.rest.dto.SyncPortfolioRequest;
 import com.wealthmanager.adapter.rest.dto.SyncPositionsRequest;
+import com.wealthmanager.application.CalculateCagrUseCase;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
+import com.wealthmanager.application.CalculateXirrUseCase;
 import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
 import com.wealthmanager.application.GetPortfolioSummaryUseCase;
 import com.wealthmanager.application.PortfolioService;
@@ -57,6 +63,8 @@ public class PortfolioController {
     private final GetPortfolioSummaryUseCase getPortfolioSummaryUseCase;
     private final RecordPortfolioSnapshotUseCase recordPortfolioSnapshotUseCase;
     private final GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase;
+    private final CalculateCagrUseCase calculateCagrUseCase;
+    private final CalculateXirrUseCase calculateXirrUseCase;
     private final SyncHoldingsUseCase syncHoldingsUseCase;
     private final SyncPositionsUseCase syncPositionsUseCase;
     private final SyncPortfolioUseCase syncPortfolioUseCase;
@@ -65,6 +73,8 @@ public class PortfolioController {
     private final HoldingGainLossDtoMapper holdingGainLossDtoMapper;
     private final PortfolioSummaryDtoMapper portfolioSummaryDtoMapper;
     private final PortfolioSnapshotDtoMapper portfolioSnapshotDtoMapper;
+    private final CagrResultDtoMapper cagrResultDtoMapper;
+    private final XirrResultDtoMapper xirrResultDtoMapper;
     private final PositionDtoMapper positionDtoMapper;
     private final OrderDtoMapper orderDtoMapper;
     private final TradeDtoMapper tradeDtoMapper;
@@ -77,6 +87,8 @@ public class PortfolioController {
             GetPortfolioSummaryUseCase getPortfolioSummaryUseCase,
             RecordPortfolioSnapshotUseCase recordPortfolioSnapshotUseCase,
             GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase,
+            CalculateCagrUseCase calculateCagrUseCase,
+            CalculateXirrUseCase calculateXirrUseCase,
             SyncHoldingsUseCase syncHoldingsUseCase,
             SyncPositionsUseCase syncPositionsUseCase,
             SyncPortfolioUseCase syncPortfolioUseCase,
@@ -85,6 +97,8 @@ public class PortfolioController {
             HoldingGainLossDtoMapper holdingGainLossDtoMapper,
             PortfolioSummaryDtoMapper portfolioSummaryDtoMapper,
             PortfolioSnapshotDtoMapper portfolioSnapshotDtoMapper,
+            CagrResultDtoMapper cagrResultDtoMapper,
+            XirrResultDtoMapper xirrResultDtoMapper,
             PositionDtoMapper positionDtoMapper,
             OrderDtoMapper orderDtoMapper,
             TradeDtoMapper tradeDtoMapper,
@@ -95,6 +109,8 @@ public class PortfolioController {
         this.getPortfolioSummaryUseCase = getPortfolioSummaryUseCase;
         this.recordPortfolioSnapshotUseCase = recordPortfolioSnapshotUseCase;
         this.getPortfolioSnapshotsUseCase = getPortfolioSnapshotsUseCase;
+        this.calculateCagrUseCase = calculateCagrUseCase;
+        this.calculateXirrUseCase = calculateXirrUseCase;
         this.syncHoldingsUseCase = syncHoldingsUseCase;
         this.syncPositionsUseCase = syncPositionsUseCase;
         this.syncPortfolioUseCase = syncPortfolioUseCase;
@@ -103,6 +119,8 @@ public class PortfolioController {
         this.holdingGainLossDtoMapper = holdingGainLossDtoMapper;
         this.portfolioSummaryDtoMapper = portfolioSummaryDtoMapper;
         this.portfolioSnapshotDtoMapper = portfolioSnapshotDtoMapper;
+        this.cagrResultDtoMapper = cagrResultDtoMapper;
+        this.xirrResultDtoMapper = xirrResultDtoMapper;
         this.positionDtoMapper = positionDtoMapper;
         this.orderDtoMapper = orderDtoMapper;
         this.tradeDtoMapper = tradeDtoMapper;
@@ -198,6 +216,18 @@ public class PortfolioController {
                 .map(portfolioSnapshotDtoMapper::toDto)
                 .toList();
         return ApiResponse.success(snapshots, "Portfolio snapshots retrieved successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/cagr")
+    public ApiResponse<CagrResultDto> calculateCagr(@PathVariable Long portfolioId) {
+        CagrResultDto result = cagrResultDtoMapper.toDto(calculateCagrUseCase.calculateCagr(portfolioId));
+        return ApiResponse.success(result, "CAGR calculated successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/xirr")
+    public ApiResponse<XirrResultDto> calculateXirr(@PathVariable Long portfolioId) {
+        XirrResultDto result = xirrResultDtoMapper.toDto(calculateXirrUseCase.calculateXirr(portfolioId));
+        return ApiResponse.success(result, "XIRR calculated successfully.");
     }
 
     @PostMapping("/api/v1/portfolios/{portfolioId}/holdings/sync")

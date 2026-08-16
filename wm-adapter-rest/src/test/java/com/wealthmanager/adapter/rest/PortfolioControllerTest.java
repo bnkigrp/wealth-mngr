@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
+import com.wealthmanager.adapter.rest.mapper.CagrResultDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.HoldingGainLossDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.MoneyDtoMapperImpl;
@@ -20,8 +21,11 @@ import com.wealthmanager.adapter.rest.mapper.PortfolioSnapshotDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PortfolioSummaryDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.PositionDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.TradeDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.XirrResultDtoMapperImpl;
+import com.wealthmanager.application.CalculateCagrUseCase;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
+import com.wealthmanager.application.CalculateXirrUseCase;
 import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
 import com.wealthmanager.application.GetPortfolioSummaryUseCase;
 import com.wealthmanager.application.PortfolioService;
@@ -31,6 +35,7 @@ import com.wealthmanager.application.SyncPortfolioUseCase;
 import com.wealthmanager.application.SyncPositionsUseCase;
 import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
+import com.wealthmanager.domain.CagrResult;
 import com.wealthmanager.domain.CurrencySummary;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.HoldingGainLoss;
@@ -45,6 +50,7 @@ import com.wealthmanager.domain.Position;
 import com.wealthmanager.domain.PositionType;
 import com.wealthmanager.domain.Trade;
 import com.wealthmanager.domain.TransactionType;
+import com.wealthmanager.domain.XirrResult;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -65,6 +71,8 @@ import org.springframework.test.web.servlet.MockMvc;
     HoldingGainLossDtoMapperImpl.class,
     PortfolioSummaryDtoMapperImpl.class,
     PortfolioSnapshotDtoMapperImpl.class,
+    CagrResultDtoMapperImpl.class,
+    XirrResultDtoMapperImpl.class,
     PositionDtoMapperImpl.class,
     OrderDtoMapperImpl.class,
     TradeDtoMapperImpl.class,
@@ -94,6 +102,12 @@ class PortfolioControllerTest {
 
     @MockitoBean
     private GetPortfolioSnapshotsUseCase getPortfolioSnapshotsUseCase;
+
+    @MockitoBean
+    private CalculateCagrUseCase calculateCagrUseCase;
+
+    @MockitoBean
+    private CalculateXirrUseCase calculateXirrUseCase;
 
     @MockitoBean
     private SyncHoldingsUseCase syncHoldingsUseCase;
@@ -317,6 +331,53 @@ class PortfolioControllerTest {
         mockMvc.perform(get("/api/v1/portfolios/10/snapshots"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldCalculateCagr() throws Exception {
+        Money startValue = new Money(new BigDecimal("1000"), "USD");
+        Money endValue = new Money(new BigDecimal("2000"), "USD");
+        CagrResult result = new CagrResult(
+                10L, LocalDate.parse("2025-01-15"), LocalDate.parse("2026-01-15"), startValue, endValue,
+                new BigDecimal("100.09"));
+        when(calculateCagrUseCase.calculateCagr(10L)).thenReturn(result);
+
+        mockMvc.perform(get("/api/v1/portfolios/10/cagr"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.portfolioId").value(10))
+                .andExpect(jsonPath("$.data.cagrPercent").value(100.09));
+    }
+
+    @Test
+    void shouldReturnConflictWhenCalculatingCagrWithInsufficientSnapshots() throws Exception {
+        when(calculateCagrUseCase.calculateCagr(10L))
+                .thenThrow(new ConflictException("At least 2 snapshots are required to calculate CAGR; found 1"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/cagr"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
+    }
+
+    @Test
+    void shouldCalculateXirr() throws Exception {
+        Money currentValue = new Money(new BigDecimal("1100"), "USD");
+        XirrResult result = new XirrResult(10L, LocalDate.parse("2026-01-15"), currentValue, new BigDecimal("10.00"));
+        when(calculateXirrUseCase.calculateXirr(10L)).thenReturn(result);
+
+        mockMvc.perform(get("/api/v1/portfolios/10/xirr"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.portfolioId").value(10))
+                .andExpect(jsonPath("$.data.xirrPercent").value(10.00));
+    }
+
+    @Test
+    void shouldReturnConflictWhenCalculatingXirrWithNoTrades() throws Exception {
+        when(calculateXirrUseCase.calculateXirr(10L))
+                .thenThrow(new ConflictException("At least one trade is required to calculate XIRR"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/xirr"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
     }
 
     @Test
