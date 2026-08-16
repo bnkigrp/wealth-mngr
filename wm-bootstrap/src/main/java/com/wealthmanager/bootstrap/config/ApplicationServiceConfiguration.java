@@ -4,7 +4,9 @@ import com.wealthmanager.application.BrokerAccountService;
 import com.wealthmanager.application.CalculateCagrUseCase;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
+import com.wealthmanager.application.CalculateDividendTotalsUseCase;
 import com.wealthmanager.application.CalculateXirrUseCase;
+import com.wealthmanager.application.DividendService;
 import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.GetBrokerProfileUseCase;
 import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
@@ -24,6 +26,7 @@ import com.wealthmanager.application.UserService;
 import com.wealthmanager.application.ZerodhaLoginUseCase;
 import com.wealthmanager.ports.BrokerAccountRepositoryPort;
 import com.wealthmanager.ports.BrokerPort;
+import com.wealthmanager.ports.DividendRepositoryPort;
 import com.wealthmanager.ports.HoldingRepositoryPort;
 import com.wealthmanager.ports.OrderRepositoryPort;
 import com.wealthmanager.ports.PortfolioRepositoryPort;
@@ -87,6 +90,21 @@ public class ApplicationServiceConfiguration {
             TradeRepositoryPort tradeRepositoryPort,
             Clock clock) {
         return new TradeService(portfolioRepositoryPort, securityRepositoryPort, tradeRepositoryPort, clock);
+    }
+
+    @Bean
+    public DividendService dividendService(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            SecurityRepositoryPort securityRepositoryPort,
+            DividendRepositoryPort dividendRepositoryPort,
+            Clock clock) {
+        return new DividendService(portfolioRepositoryPort, securityRepositoryPort, dividendRepositoryPort, clock);
+    }
+
+    @Bean
+    public CalculateDividendTotalsUseCase calculateDividendTotalsUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort, DividendRepositoryPort dividendRepositoryPort) {
+        return new CalculateDividendTotalsUseCase(portfolioRepositoryPort, dividendRepositoryPort);
     }
 
     @Bean

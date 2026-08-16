@@ -1,0 +1,87 @@
+package com.wealthmanager.adapter.postgres;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration.builder;
+
+import com.wealthmanager.domain.Dividend;
+import com.wealthmanager.domain.Exchange;
+import com.wealthmanager.domain.Money;
+import com.wealthmanager.domain.Portfolio;
+import com.wealthmanager.domain.Security;
+import com.wealthmanager.domain.User;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+class DividendRepositoryAdapterTest extends AbstractPostgresAdapterTest {
+
+    private static final Instant NOW = Instant.parse("2026-01-15T09:00:00Z");
+
+    @Autowired
+    private UserRepositoryAdapter userAdapter;
+
+    @Autowired
+    private PortfolioRepositoryAdapter portfolioAdapter;
+
+    @Autowired
+    private SecurityRepositoryAdapter securityAdapter;
+
+    @Autowired
+    private DividendRepositoryAdapter adapter;
+
+    @Test
+    void shouldSaveAndFindById() {
+        Long portfolioId = createPortfolio();
+        Long securityId = createSecurity();
+        Dividend dividend = new Dividend(
+                null, portfolioId, securityId, new Money(new BigDecimal("25.50"), "USD"), LocalDate.parse("2026-01-15"),
+                NOW, NOW);
+
+        Dividend saved = adapter.save(dividend);
+
+        assertThat(saved.id()).isNotNull();
+        assertThat(adapter.findById(saved.id()))
+                .get()
+                .usingRecursiveComparison()
+                .withComparatorForType(BigDecimal::compareTo, BigDecimal.class)
+                .isEqualTo(saved);
+    }
+
+    @Test
+    void shouldFindByPortfolioId() {
+        Long portfolioId = createPortfolio();
+        Long securityId = createSecurity();
+        Dividend saved = adapter.save(new Dividend(
+                null, portfolioId, securityId, new Money(new BigDecimal("10"), "USD"), LocalDate.parse("2026-02-01"),
+                NOW, NOW));
+
+        List<Dividend> found = adapter.findByPortfolioId(portfolioId);
+
+        assertThat(found)
+                .usingRecursiveFieldByFieldElementComparator(
+                        builder().withComparatorForType(BigDecimal::compareTo, BigDecimal.class).build())
+                .containsExactly(saved);
+    }
+
+    @Test
+    void shouldReturnEmptyWhenNotFound() {
+        assertThat(adapter.findById(-1L)).isEmpty();
+        assertThat(adapter.findByPortfolioId(-1L)).isEmpty();
+    }
+
+    private Long createPortfolio() {
+        Long userId = userAdapter
+                .save(new User(null, "user-" + UUID.randomUUID() + "@example.com", "Dividend Owner", NOW, NOW))
+                .id();
+        return portfolioAdapter.save(new Portfolio(null, userId, "Dividends-" + UUID.randomUUID(), NOW, NOW)).id();
+    }
+
+    private Long createSecurity() {
+        String isin = "IN" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
+        return securityAdapter.save(new Security(null, isin, "SYM" + isin.substring(2, 8), Exchange.NSE, "Test Security", NOW, NOW)).id();
+    }
+}
