@@ -33,4 +33,9 @@ public class PortfolioRepositoryAdapter implements PortfolioRepositoryPort {
     public List<Portfolio> findByUserId(Long userId) {
         return repository.findByUserId(userId).stream().map(mapper::toDomain).toList();
     }
+
+    @Override
+    public List<Portfolio> findAll() {
+        return repository.findAll().stream().map(mapper::toDomain).toList();
+    }
 }

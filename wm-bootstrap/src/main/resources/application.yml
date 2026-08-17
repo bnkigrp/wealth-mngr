@@ -12,6 +12,11 @@ wealthmanager:
     enabled: true
     fixed-delay-ms: 900000
     initial-delay-ms: 900000
+  reports:
+    scheduled:
+      enabled: true
+      fixed-delay-ms: 86400000
+      initial-delay-ms: 86400000
 
 management:
   endpoints:

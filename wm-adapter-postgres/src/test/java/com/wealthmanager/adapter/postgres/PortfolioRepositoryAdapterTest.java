@@ -42,6 +42,14 @@ class PortfolioRepositoryAdapterTest extends AbstractPostgresAdapterTest {
     }
 
     @Test
+    void shouldFindAll() {
+        Long userId = createUser();
+        Portfolio saved = adapter.save(new Portfolio(null, userId, "Diversified", NOW, NOW));
+
+        assertThat(adapter.findAll()).contains(saved);
+    }
+
+    @Test
     void shouldReturnEmptyWhenNotFound() {
         assertThat(adapter.findById(-1L)).isEmpty();
         assertThat(adapter.findByUserId(-1L)).isEmpty();

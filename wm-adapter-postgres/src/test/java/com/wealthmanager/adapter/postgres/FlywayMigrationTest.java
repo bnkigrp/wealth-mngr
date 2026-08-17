@@ -26,7 +26,7 @@ class FlywayMigrationTest {
                 .load();
 
         int applied = flyway.migrate().migrationsExecuted;
-        assertThat(applied).isEqualTo(4);
+        assertThat(applied).isEqualTo(5);
 
         List<String> tables = new ArrayList<>();
         try (Connection connection = flyway.getConfiguration().getDataSource().getConnection();
@@ -49,6 +49,7 @@ class FlywayMigrationTest {
                 "order_history",
                 "trade",
                 "portfolio_snapshot",
-                "dividend");
+                "dividend",
+                "generated_report");
     }
 }

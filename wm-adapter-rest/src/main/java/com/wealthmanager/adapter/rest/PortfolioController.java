@@ -4,6 +4,7 @@ import com.wealthmanager.adapter.rest.dto.AddHoldingRequest;
 import com.wealthmanager.adapter.rest.dto.AddPositionRequest;
 import com.wealthmanager.adapter.rest.dto.ApiResponse;
 import com.wealthmanager.adapter.rest.dto.AssetClassAllocationDto;
+import com.wealthmanager.adapter.rest.dto.BrokerQuoteDto;
 import com.wealthmanager.adapter.rest.dto.CagrResultDto;
 import com.wealthmanager.adapter.rest.dto.CapitalGainDto;
 import com.wealthmanager.adapter.rest.dto.CreatePortfolioRequest;
@@ -16,6 +17,7 @@ import com.wealthmanager.adapter.rest.dto.PortfolioSyncResponseDto;
 import com.wealthmanager.adapter.rest.dto.PositionDto;
 import com.wealthmanager.adapter.rest.dto.XirrResultDto;
 import com.wealthmanager.adapter.rest.mapper.AssetClassAllocationDtoMapper;
+import com.wealthmanager.adapter.rest.mapper.BrokerQuoteDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.CagrResultDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.CapitalGainDtoMapper;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapper;
@@ -37,6 +39,7 @@ import com.wealthmanager.application.CalculateCapitalGainsUseCase;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.CalculateXirrUseCase;
+import com.wealthmanager.application.GetPortfolioLiveQuotesUseCase;
 import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
 import com.wealthmanager.application.GetPortfolioSummaryUseCase;
 import com.wealthmanager.application.PortfolioService;
@@ -76,6 +79,7 @@ public class PortfolioController {
     private final SyncHoldingsUseCase syncHoldingsUseCase;
     private final SyncPositionsUseCase syncPositionsUseCase;
     private final SyncPortfolioUseCase syncPortfolioUseCase;
+    private final GetPortfolioLiveQuotesUseCase getPortfolioLiveQuotesUseCase;
     private final PortfolioDtoMapper portfolioDtoMapper;
     private final HoldingDtoMapper holdingDtoMapper;
     private final HoldingGainLossDtoMapper holdingGainLossDtoMapper;
@@ -89,6 +93,7 @@ public class PortfolioController {
     private final OrderDtoMapper orderDtoMapper;
     private final TradeDtoMapper tradeDtoMapper;
     private final MoneyDtoMapper moneyDtoMapper;
+    private final BrokerQuoteDtoMapper brokerQuoteDtoMapper;
 
     public PortfolioController(
             PortfolioService portfolioService,
@@ -104,6 +109,7 @@ public class PortfolioController {
             SyncHoldingsUseCase syncHoldingsUseCase,
             SyncPositionsUseCase syncPositionsUseCase,
             SyncPortfolioUseCase syncPortfolioUseCase,
+            GetPortfolioLiveQuotesUseCase getPortfolioLiveQuotesUseCase,
             PortfolioDtoMapper portfolioDtoMapper,
             HoldingDtoMapper holdingDtoMapper,
             HoldingGainLossDtoMapper holdingGainLossDtoMapper,
@@ -116,7 +122,8 @@ public class PortfolioController {
             PositionDtoMapper positionDtoMapper,
             OrderDtoMapper orderDtoMapper,
             TradeDtoMapper tradeDtoMapper,
-            MoneyDtoMapper moneyDtoMapper) {
+            MoneyDtoMapper moneyDtoMapper,
+            BrokerQuoteDtoMapper brokerQuoteDtoMapper) {
         this.portfolioService = portfolioService;
         this.calculatePortfolioValueUseCase = calculatePortfolioValueUseCase;
         this.calculateGainLossUseCase = calculateGainLossUseCase;
@@ -130,6 +137,7 @@ public class PortfolioController {
         this.syncHoldingsUseCase = syncHoldingsUseCase;
         this.syncPositionsUseCase = syncPositionsUseCase;
         this.syncPortfolioUseCase = syncPortfolioUseCase;
+        this.getPortfolioLiveQuotesUseCase = getPortfolioLiveQuotesUseCase;
         this.portfolioDtoMapper = portfolioDtoMapper;
         this.holdingDtoMapper = holdingDtoMapper;
         this.holdingGainLossDtoMapper = holdingGainLossDtoMapper;
@@ -143,6 +151,7 @@ public class PortfolioController {
         this.orderDtoMapper = orderDtoMapper;
         this.tradeDtoMapper = tradeDtoMapper;
         this.moneyDtoMapper = moneyDtoMapper;
+        this.brokerQuoteDtoMapper = brokerQuoteDtoMapper;
     }
 
     @PostMapping("/api/v1/portfolios")
@@ -295,5 +304,14 @@ public class PortfolioController {
                 result.orders().stream().map(orderDtoMapper::toDto).toList(),
                 result.trades().stream().map(tradeDtoMapper::toDto).toList());
         return ApiResponse.success(response, "Portfolio synced successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/quotes")
+    public ApiResponse<List<BrokerQuoteDto>> getLiveQuotes(
+            @PathVariable Long portfolioId, @RequestParam Long brokerAccountId) {
+        List<BrokerQuoteDto> quotes = getPortfolioLiveQuotesUseCase.getLiveQuotes(portfolioId, brokerAccountId).stream()
+                .map(brokerQuoteDtoMapper::toDto)
+                .toList();
+        return ApiResponse.success(quotes, "Live quotes retrieved successfully.");
     }
 }

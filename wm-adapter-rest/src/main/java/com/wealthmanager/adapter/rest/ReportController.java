@@ -1,9 +1,16 @@
 package com.wealthmanager.adapter.rest;
 
+import com.wealthmanager.adapter.rest.dto.ApiResponse;
+import com.wealthmanager.adapter.rest.dto.GeneratedReportDto;
+import com.wealthmanager.adapter.rest.mapper.GeneratedReportDtoMapper;
+import com.wealthmanager.application.DownloadGeneratedReportUseCase;
 import com.wealthmanager.application.GenerateCapitalGainsReportUseCase;
 import com.wealthmanager.application.GenerateDividendReportUseCase;
 import com.wealthmanager.application.GenerateHistoricalReportUseCase;
 import com.wealthmanager.application.GeneratePortfolioReportUseCase;
+import com.wealthmanager.application.GetGeneratedReportsUseCase;
+import com.wealthmanager.domain.GeneratedReport;
+import java.util.List;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -22,16 +29,25 @@ public class ReportController {
     private final GenerateDividendReportUseCase generateDividendReportUseCase;
     private final GenerateHistoricalReportUseCase generateHistoricalReportUseCase;
     private final GenerateCapitalGainsReportUseCase generateCapitalGainsReportUseCase;
+    private final GetGeneratedReportsUseCase getGeneratedReportsUseCase;
+    private final DownloadGeneratedReportUseCase downloadGeneratedReportUseCase;
+    private final GeneratedReportDtoMapper generatedReportDtoMapper;
 
     public ReportController(
             GeneratePortfolioReportUseCase generatePortfolioReportUseCase,
             GenerateDividendReportUseCase generateDividendReportUseCase,
             GenerateHistoricalReportUseCase generateHistoricalReportUseCase,
-            GenerateCapitalGainsReportUseCase generateCapitalGainsReportUseCase) {
+            GenerateCapitalGainsReportUseCase generateCapitalGainsReportUseCase,
+            GetGeneratedReportsUseCase getGeneratedReportsUseCase,
+            DownloadGeneratedReportUseCase downloadGeneratedReportUseCase,
+            GeneratedReportDtoMapper generatedReportDtoMapper) {
         this.generatePortfolioReportUseCase = generatePortfolioReportUseCase;
         this.generateDividendReportUseCase = generateDividendReportUseCase;
         this.generateHistoricalReportUseCase = generateHistoricalReportUseCase;
         this.generateCapitalGainsReportUseCase = generateCapitalGainsReportUseCase;
+        this.getGeneratedReportsUseCase = getGeneratedReportsUseCase;
+        this.downloadGeneratedReportUseCase = downloadGeneratedReportUseCase;
+        this.generatedReportDtoMapper = generatedReportDtoMapper;
     }
 
     @GetMapping("/api/v1/portfolios/{portfolioId}/reports/excel")
@@ -56,6 +72,21 @@ public class ReportController {
     public ResponseEntity<byte[]> getCapitalGainsExcelReport(@PathVariable Long portfolioId) {
         byte[] report = generateCapitalGainsReportUseCase.generateExcelReport(portfolioId);
         return excelFileResponse(report, "portfolio-" + portfolioId + "-capital-gains.xlsx");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/reports/generated")
+    public ApiResponse<List<GeneratedReportDto>> listGeneratedReports(@PathVariable Long portfolioId) {
+        List<GeneratedReportDto> reports = getGeneratedReportsUseCase.getReports(portfolioId).stream()
+                .map(generatedReportDtoMapper::toDto)
+                .toList();
+        return ApiResponse.success(reports, "Generated reports retrieved successfully.");
+    }
+
+    @GetMapping("/api/v1/portfolios/{portfolioId}/reports/generated/{reportId}")
+    public ResponseEntity<byte[]> downloadGeneratedReport(
+            @PathVariable Long portfolioId, @PathVariable Long reportId) {
+        GeneratedReport report = downloadGeneratedReportUseCase.download(portfolioId, reportId);
+        return excelFileResponse(report.content(), report.filename());
     }
 
     private static ResponseEntity<byte[]> excelFileResponse(byte[] report, String filename) {

@@ -8,6 +8,9 @@ spring:
 wealthmanager:
   sync:
     enabled: false
+  reports:
+    scheduled:
+      enabled: false
 
 logging:
   level:

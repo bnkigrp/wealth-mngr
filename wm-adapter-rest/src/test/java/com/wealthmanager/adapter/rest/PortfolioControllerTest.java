@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.wealthmanager.adapter.rest.error.GlobalExceptionHandler;
 import com.wealthmanager.adapter.rest.mapper.AssetClassAllocationDtoMapperImpl;
+import com.wealthmanager.adapter.rest.mapper.BrokerQuoteDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.CagrResultDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.CapitalGainDtoMapperImpl;
 import com.wealthmanager.adapter.rest.mapper.HoldingDtoMapperImpl;
@@ -30,6 +31,7 @@ import com.wealthmanager.application.CalculateCapitalGainsUseCase;
 import com.wealthmanager.application.CalculateGainLossUseCase;
 import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.CalculateXirrUseCase;
+import com.wealthmanager.application.GetPortfolioLiveQuotesUseCase;
 import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
 import com.wealthmanager.application.GetPortfolioSummaryUseCase;
 import com.wealthmanager.application.PortfolioService;
@@ -41,9 +43,11 @@ import com.wealthmanager.application.exception.ConflictException;
 import com.wealthmanager.application.exception.NotFoundException;
 import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.AssetClassAllocation;
+import com.wealthmanager.domain.BrokerQuote;
 import com.wealthmanager.domain.CagrResult;
 import com.wealthmanager.domain.CapitalGain;
 import com.wealthmanager.domain.CurrencySummary;
+import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.Holding;
 import com.wealthmanager.domain.HoldingGainLoss;
 import com.wealthmanager.domain.Money;
@@ -85,7 +89,8 @@ import org.springframework.test.web.servlet.MockMvc;
     PositionDtoMapperImpl.class,
     OrderDtoMapperImpl.class,
     TradeDtoMapperImpl.class,
-    MoneyDtoMapperImpl.class
+    MoneyDtoMapperImpl.class,
+    BrokerQuoteDtoMapperImpl.class
 })
 class PortfolioControllerTest {
 
@@ -132,6 +137,9 @@ class PortfolioControllerTest {
 
     @MockitoBean
     private SyncPortfolioUseCase syncPortfolioUseCase;
+
+    @MockitoBean
+    private GetPortfolioLiveQuotesUseCase getPortfolioLiveQuotesUseCase;
 
     @Test
     void shouldCreatePortfolio() throws Exception {
@@ -541,6 +549,39 @@ class PortfolioControllerTest {
         mockMvc.perform(post("/api/v1/portfolios/10/sync")
                         .contentType("application/json")
                         .content("{\"brokerAccountId\":20}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value("WM-404"));
+    }
+
+    @Test
+    void shouldGetLiveQuotes() throws Exception {
+        Money price = new Money(new BigDecimal("1550.75"), "INR");
+        BrokerQuote quote = new BrokerQuote("INFY", Exchange.NSE, price, price, NOW);
+        when(getPortfolioLiveQuotesUseCase.getLiveQuotes(10L, 20L)).thenReturn(List.of(quote));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/quotes").param("brokerAccountId", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].tradingSymbol").value("INFY"))
+                .andExpect(jsonPath("$.data[0].lastPrice.amount").value(1550.75));
+    }
+
+    @Test
+    void shouldReturnConflictWhenGettingLiveQuotesForDisconnectedBrokerAccount() throws Exception {
+        when(getPortfolioLiveQuotesUseCase.getLiveQuotes(10L, 20L))
+                .thenThrow(new ConflictException("Broker account is not connected: 20"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/quotes").param("brokerAccountId", "20"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WM-409"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenGettingLiveQuotesForMissingPortfolio() throws Exception {
+        when(getPortfolioLiveQuotesUseCase.getLiveQuotes(10L, 20L))
+                .thenThrow(new NotFoundException("Portfolio not found: 10"));
+
+        mockMvc.perform(get("/api/v1/portfolios/10/quotes").param("brokerAccountId", "20"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("WM-404"));
     }

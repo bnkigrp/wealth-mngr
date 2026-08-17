@@ -9,18 +9,22 @@ import com.wealthmanager.application.CalculatePortfolioValueUseCase;
 import com.wealthmanager.application.CalculateDividendTotalsUseCase;
 import com.wealthmanager.application.CalculateXirrUseCase;
 import com.wealthmanager.application.DividendService;
+import com.wealthmanager.application.DownloadGeneratedReportUseCase;
 import com.wealthmanager.application.GenerateCapitalGainsReportUseCase;
 import com.wealthmanager.application.GenerateDividendReportUseCase;
 import com.wealthmanager.application.GenerateHistoricalReportUseCase;
 import com.wealthmanager.application.GeneratePortfolioReportUseCase;
 import com.wealthmanager.application.GetBrokerFundsUseCase;
 import com.wealthmanager.application.GetBrokerProfileUseCase;
+import com.wealthmanager.application.GetGeneratedReportsUseCase;
+import com.wealthmanager.application.GetPortfolioLiveQuotesUseCase;
 import com.wealthmanager.application.GetPortfolioSnapshotsUseCase;
 import com.wealthmanager.application.GetPortfolioSummaryUseCase;
 import com.wealthmanager.application.OrderService;
 import com.wealthmanager.application.PortfolioService;
 import com.wealthmanager.application.RecordPortfolioSnapshotUseCase;
 import com.wealthmanager.application.ScheduledPortfolioSyncUseCase;
+import com.wealthmanager.application.ScheduledReportGenerationUseCase;
 import com.wealthmanager.application.SecurityService;
 import com.wealthmanager.application.SyncHoldingsUseCase;
 import com.wealthmanager.application.SyncOrdersUseCase;
@@ -33,6 +37,7 @@ import com.wealthmanager.application.ZerodhaLoginUseCase;
 import com.wealthmanager.ports.BrokerAccountRepositoryPort;
 import com.wealthmanager.ports.BrokerPort;
 import com.wealthmanager.ports.DividendRepositoryPort;
+import com.wealthmanager.ports.GeneratedReportRepositoryPort;
 import com.wealthmanager.ports.HoldingRepositoryPort;
 import com.wealthmanager.ports.OrderRepositoryPort;
 import com.wealthmanager.ports.PortfolioReportPort;
@@ -331,5 +336,42 @@ public class ApplicationServiceConfiguration {
             SyncPortfolioUseCase syncPortfolioUseCase) {
         return new ScheduledPortfolioSyncUseCase(
                 brokerAccountRepositoryPort, portfolioRepositoryPort, syncPortfolioUseCase);
+    }
+
+    @Bean
+    public ScheduledReportGenerationUseCase scheduledReportGenerationUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            GeneratePortfolioReportUseCase generatePortfolioReportUseCase,
+            GeneratedReportRepositoryPort generatedReportRepositoryPort,
+            Clock clock) {
+        return new ScheduledReportGenerationUseCase(
+                portfolioRepositoryPort, generatePortfolioReportUseCase, generatedReportRepositoryPort, clock);
+    }
+
+    @Bean
+    public GetGeneratedReportsUseCase getGeneratedReportsUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort, GeneratedReportRepositoryPort generatedReportRepositoryPort) {
+        return new GetGeneratedReportsUseCase(portfolioRepositoryPort, generatedReportRepositoryPort);
+    }
+
+    @Bean
+    public DownloadGeneratedReportUseCase downloadGeneratedReportUseCase(
+            GeneratedReportRepositoryPort generatedReportRepositoryPort) {
+        return new DownloadGeneratedReportUseCase(generatedReportRepositoryPort);
+    }
+
+    @Bean
+    public GetPortfolioLiveQuotesUseCase getPortfolioLiveQuotesUseCase(
+            PortfolioRepositoryPort portfolioRepositoryPort,
+            BrokerAccountRepositoryPort brokerAccountRepositoryPort,
+            HoldingRepositoryPort holdingRepositoryPort,
+            SecurityRepositoryPort securityRepositoryPort,
+            BrokerPort brokerPort) {
+        return new GetPortfolioLiveQuotesUseCase(
+                portfolioRepositoryPort,
+                brokerAccountRepositoryPort,
+                holdingRepositoryPort,
+                securityRepositoryPort,
+                brokerPort);
     }
 }

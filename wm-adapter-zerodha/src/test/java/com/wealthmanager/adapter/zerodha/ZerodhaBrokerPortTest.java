@@ -6,17 +6,20 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.wealthmanager.domain.AssetClass;
 import com.wealthmanager.domain.BrokerFunds;
 import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
 import com.wealthmanager.domain.BrokerProfile;
+import com.wealthmanager.domain.BrokerQuote;
 import com.wealthmanager.domain.BrokerSession;
 import com.wealthmanager.domain.BrokerTrade;
 import com.wealthmanager.domain.Exchange;
 import com.wealthmanager.domain.OrderStatus;
 import com.wealthmanager.domain.OrderType;
 import com.wealthmanager.domain.PositionType;
+import com.wealthmanager.domain.Security;
 import com.wealthmanager.domain.TransactionType;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -223,5 +226,43 @@ class ZerodhaBrokerPortTest {
         assertThat(profile.brokerClientId()).isEqualTo("AB1234");
         assertThat(profile.userName()).isEqualTo("John Doe");
         assertThat(profile.email()).isEqualTo("john@example.com");
+    }
+
+    @Test
+    void shouldFetchQuotes() {
+        Security infy = new Security(1L, "INE009A01021", "INFY", Exchange.NSE, "Infosys", AssetClass.EQUITY, Instant.EPOCH, Instant.EPOCH);
+        Security tcs = new Security(2L, "INE467B01029", "TCS", Exchange.NSE, "TCS", AssetClass.EQUITY, Instant.EPOCH, Instant.EPOCH);
+
+        mockServer
+                .expect(requestTo("https://api.kite.trade/quote?i=NSE:INFY&i=NSE:TCS"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("Authorization", "token test-api-key:abc-token"))
+                .andRespond(withSuccess(
+                        "{\"status\":\"success\",\"data\":{"
+                                + "\"NSE:INFY\":{\"timestamp\":\"2026-01-15 15:30:00\",\"last_price\":1550.75,"
+                                + "\"ohlc\":{\"open\":1500,\"high\":1560,\"low\":1495,\"close\":1520.5}},"
+                                + "\"NSE:TCS\":{\"timestamp\":\"2026-01-15 15:30:00\",\"last_price\":3420.25,"
+                                + "\"ohlc\":{\"open\":3400,\"high\":3450,\"low\":3390,\"close\":3410}}}}",
+                        MediaType.APPLICATION_JSON));
+
+        List<BrokerQuote> quotes = zerodhaBrokerPort.fetchQuotes("abc-token", List.of(infy, tcs));
+
+        assertThat(quotes).hasSize(2);
+        BrokerQuote infyQuote = quotes.stream().filter(q -> q.tradingSymbol().equals("INFY")).findFirst().orElseThrow();
+        assertThat(infyQuote.exchange()).isEqualTo(Exchange.NSE);
+        assertThat(infyQuote.lastPrice().amount()).isEqualByComparingTo(new BigDecimal("1550.75"));
+        assertThat(infyQuote.lastPrice().currency()).isEqualTo("INR");
+        assertThat(infyQuote.previousClose().amount()).isEqualByComparingTo(new BigDecimal("1520.5"));
+        assertThat(infyQuote.asOf()).isEqualTo(Instant.parse("2026-01-15T10:00:00Z"));
+
+        BrokerQuote tcsQuote = quotes.stream().filter(q -> q.tradingSymbol().equals("TCS")).findFirst().orElseThrow();
+        assertThat(tcsQuote.lastPrice().amount()).isEqualByComparingTo(new BigDecimal("3420.25"));
+    }
+
+    @Test
+    void shouldReturnEmptyQuotesWhenNoSecuritiesRequested() {
+        List<BrokerQuote> quotes = zerodhaBrokerPort.fetchQuotes("abc-token", List.of());
+
+        assertThat(quotes).isEmpty();
     }
 }

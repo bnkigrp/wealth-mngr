@@ -5,6 +5,7 @@ import com.wealthmanager.adapter.zerodha.dto.KiteMarginsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteOrdersResponse;
 import com.wealthmanager.adapter.zerodha.dto.KitePositionsResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteProfileResponse;
+import com.wealthmanager.adapter.zerodha.dto.KiteQuoteResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteSessionResponse;
 import com.wealthmanager.adapter.zerodha.dto.KiteTradesResponse;
 import com.wealthmanager.domain.BrokerFunds;
@@ -12,6 +13,7 @@ import com.wealthmanager.domain.BrokerHolding;
 import com.wealthmanager.domain.BrokerOrder;
 import com.wealthmanager.domain.BrokerPosition;
 import com.wealthmanager.domain.BrokerProfile;
+import com.wealthmanager.domain.BrokerQuote;
 import com.wealthmanager.domain.BrokerSession;
 import com.wealthmanager.domain.BrokerTrade;
 import com.wealthmanager.domain.Exchange;
@@ -19,6 +21,7 @@ import com.wealthmanager.domain.Money;
 import com.wealthmanager.domain.OrderStatus;
 import com.wealthmanager.domain.OrderType;
 import com.wealthmanager.domain.PositionType;
+import com.wealthmanager.domain.Security;
 import com.wealthmanager.domain.TransactionType;
 import com.wealthmanager.ports.BrokerPort;
 import java.math.BigDecimal;
@@ -32,6 +35,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -221,6 +225,45 @@ public class ZerodhaBrokerPort implements BrokerPort {
                 .body(KiteProfileResponse.class);
 
         return new BrokerProfile(response.data().userId(), response.data().userName(), response.data().email());
+    }
+
+    @Override
+    public List<BrokerQuote> fetchQuotes(String accessToken, List<Security> securities) {
+        if (securities.isEmpty()) {
+            return List.of();
+        }
+        List<String> instruments =
+                securities.stream().map(security -> security.exchange() + ":" + security.symbol()).toList();
+
+        KiteQuoteResponse response = restClient
+                .get()
+                .uri(uriBuilder -> {
+                    uriBuilder.path("/quote");
+                    instruments.forEach(instrument -> uriBuilder.queryParam("i", instrument));
+                    return uriBuilder.build();
+                })
+                .header("X-Kite-Version", KITE_VERSION)
+                .header("Authorization", "token " + properties.apiKey() + ":" + accessToken)
+                .retrieve()
+                .body(KiteQuoteResponse.class);
+
+        return securities.stream()
+                .map(security -> toBrokerQuote(
+                        security, response.data().get(security.exchange() + ":" + security.symbol())))
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private static BrokerQuote toBrokerQuote(Security security, KiteQuoteResponse.Quote quote) {
+        if (quote == null) {
+            return null;
+        }
+        Money lastPrice = new Money(quote.lastPrice(), "INR");
+        Money previousClose = quote.ohlc() != null ? new Money(quote.ohlc().close(), "INR") : null;
+        Instant asOf = LocalDateTime.parse(quote.timestamp(), KITE_TIMESTAMP_FORMAT)
+                .atZone(KITE_ZONE)
+                .toInstant();
+        return new BrokerQuote(security.symbol(), security.exchange(), lastPrice, previousClose, asOf);
     }
 
     private static OrderStatus mapOrderStatus(String kiteStatus) {

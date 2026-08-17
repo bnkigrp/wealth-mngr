@@ -11,4 +11,6 @@ public interface PortfolioRepositoryPort {
     Optional<Portfolio> findById(Long id);
 
     List<Portfolio> findByUserId(Long userId);
+
+    List<Portfolio> findAll();
 }
